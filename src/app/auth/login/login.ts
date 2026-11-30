@@ -5,7 +5,7 @@ import { SessionService } from '../session.service';
 @Component({
   imports: [...HlmButtonImports],
   selector: 'app-login',
-  template: '<button hlmBtn type="button" (click)="login()">login via forgejo</button>',
+  templateUrl: './login.html',
 })
 export class Login implements OnInit {
   private readonly session = inject(SessionService);

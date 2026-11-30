@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { DOCUMENT, inject, Service } from '@angular/core';
-import { catchError, finalize, map, Observable, of, shareReplay, throwError } from 'rxjs';
+import { DOCUMENT, inject, Service, signal } from '@angular/core';
+import { catchError, finalize, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 
 interface AccessTokenResponse {
   access_token: string;
@@ -12,25 +12,38 @@ const ACCESS_TOKEN_KEY = 'gitred_access_token';
 const ACCESS_TOKEN_EXPIRY_KEY = 'gitred_access_token_expires_at';
 const EXPIRY_SKEW_MS = 15_000;
 
-@Service()  
+@Service()
 export class SessionService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  private readonly _sessionActive = signal<boolean | null>(null);
   private tokenRequest?: Observable<string | null>;
 
+  readonly sessionActive = this._sessionActive.asReadonly();
+
   verifySession(): Observable<string | null> {
-    return this.requestAccessToken();
+    return this.trackSession(this.requestAccessToken());
   }
 
   getAccessToken(): Observable<string | null> {
     const token = this.getCachedToken();
-    return token ? of(token) : this.requestAccessToken();
+    return this.trackSession(token ? of(token) : this.requestAccessToken());
   }
 
   clearAccessToken(): void {
-    const storage = this.document.defaultView?.localStorage;
-    storage?.removeItem(ACCESS_TOKEN_KEY);
-    storage?.removeItem(ACCESS_TOKEN_EXPIRY_KEY);
+    this.clearCachedToken();
+    this._sessionActive.set(false);
+  }
+
+  logout(): Observable<void> {
+    return this.http.post<{ detail: string }>('/auth/logout', null, { withCredentials: true }).pipe(
+      tap(() => this.clearAccessToken()),
+      map(() => undefined),
+    );
+  }
+
+  private trackSession(request: Observable<string | null>): Observable<string | null> {
+    return request.pipe(tap((token) => this._sessionActive.set(token !== null)));
   }
 
   private requestAccessToken(): Observable<string | null> {
@@ -81,11 +94,17 @@ export class SessionService {
     const expiresAt = Number(storage?.getItem(ACCESS_TOKEN_EXPIRY_KEY));
 
     if (!token || !Number.isFinite(expiresAt) || expiresAt <= Date.now() + EXPIRY_SKEW_MS) {
-      this.clearAccessToken();
+      this.clearCachedToken();
       return null;
     }
 
     return token;
+  }
+
+  private clearCachedToken(): void {
+    const storage = this.document.defaultView?.localStorage;
+    storage?.removeItem(ACCESS_TOKEN_KEY);
+    storage?.removeItem(ACCESS_TOKEN_EXPIRY_KEY);
   }
 
   private storeAccessToken(token: string, expiresInSeconds: number): void {
@@ -95,9 +114,6 @@ export class SessionService {
     }
 
     storage.setItem(ACCESS_TOKEN_KEY, token);
-    storage.setItem(
-      ACCESS_TOKEN_EXPIRY_KEY,
-      String(Date.now() + expiresInSeconds * 1000),
-    );
+    storage.setItem(ACCESS_TOKEN_EXPIRY_KEY, String(Date.now() + expiresInSeconds * 1000));
   }
 }
