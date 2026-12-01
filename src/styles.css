@@ -179,3 +179,17 @@
     @apply bg-background text-foreground;
   }
 }
+
+:root,
+:root.dark {
+  --primary: #FA001C;
+  --primary-foreground: #111111;
+  --secondary: #da9f97;
+  --secondary-foreground: #111111;
+  --ring: #FA001C;
+  --sidebar-primary: #FA001C;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #da9f97;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-ring: #FA001C;
+}

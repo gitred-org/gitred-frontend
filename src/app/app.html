@@ -1,1 +1,13 @@
-<router-outlet />
+<div hlmSidebarWrapper class="min-h-svh w-full bg-background">
+  <app-side-navigation />
+
+  <div class="flex min-h-svh min-w-0 flex-1 flex-col">
+    <app-top-navbar />
+
+    <main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
+      <router-outlet />
+    </main>
+
+    <app-footer />
+  </div>
+</div>
