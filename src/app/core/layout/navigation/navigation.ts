@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   HlmSidebar,
@@ -14,6 +14,8 @@ import {
   HlmSidebarService,
 } from '@spartan-ng/helm/sidebar';
 import { SessionService } from '../../auth/session.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn  } from '@ng-icons/lucide';
 
 @Component({
   imports: [
@@ -29,17 +31,28 @@ import { SessionService } from '../../auth/session.service';
     HlmSidebarMenu,
     HlmSidebarMenuButton,
     HlmSidebarMenuItem,
+    NgIcon,
   ],
-  selector: 'app-side-navigation',
-  templateUrl: './side-navigation.html',
+  providers: [provideIcons({ lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn  })],
+  selector: 'app-navigation',
+  templateUrl: './navigation.html',
+  styleUrl: './navigation.css',
 })
-export class SideNavigation {
+export class SideNavigation implements OnInit {
   private readonly router = inject(Router);
   private readonly sidebar = inject(HlmSidebarService);
   private readonly session = inject(SessionService);
 
   protected readonly signingOut = signal(false);
   protected readonly logoutError = signal<string | null>(null);
+
+  protected readonly sessionActive = this.session.sessionActive;
+
+  ngOnInit(): void {
+    this.session.verifySession().subscribe({
+      error: (error: unknown) => console.error('Could not verify authentication session', error),
+    });
+  }
 
   protected logout(): void {
     if (this.signingOut()) return;

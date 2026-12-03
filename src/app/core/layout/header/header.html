@@ -1,5 +1,5 @@
 <header
-  class="flex min-h-16 items-center gap-4 border-b border-border px-4 md:px-6"
+  class="flex h-12 shrink-0 items-center border-b border-border bg-card px-4 text-card-foreground md:px-6"
   [style.margin-inline-start]="
     sidebarOverlaysNavbar() ? 'calc(var(--sidebar-width) * -1)' : null
   "
@@ -14,14 +14,4 @@
     aria-label="Alternar menu de navegação"
     [attr.aria-expanded]="sidebarExpanded()"
   ></button>
-
-  <a routerLink="/" class="rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground">
-    GitRed
-  </a>
-
-  <span class="hidden text-sm text-muted-foreground sm:inline">Plataforma de gestão</span>
-
-  @if (sessionActive() !== true) {
-  <a hlmBtn class="ms-auto" size="sm" href="/auth/login">Entrar</a>
-  }
 </header>

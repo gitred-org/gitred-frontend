@@ -1,15 +1,15 @@
 <hlm-sidebar
-  collapsible="offcanvas"
+  collapsible="icon"
   srOnlySheetTitle="Navegação principal"
   srOnlySheetDescription="Links para navegar pela aplicação."
 >
   <div hlmSidebarHeader>
-    <a
+    <img
       routerLink="/"
-      class="flex min-h-10 items-center rounded-md px-2 font-semibold text-sidebar-primary"
-    >
-      GitRed
-    </a>
+      src="images/logo.png"
+      alt="Logo GitRed"
+      class="mr-2 inline h-8 w-8 cursor-pointer"
+    />
   </div>
 
   <div hlmSidebarContent>
@@ -29,7 +29,8 @@
                 ariaCurrentWhenActive="page"
                 closeMobileSidebarOnClick
               >
-                Início
+                <ng-icon name="lucideHome" />
+                <span>Início</span>
               </a>
             </li>
             <li hlmSidebarMenuItem>
@@ -42,7 +43,8 @@
                 ariaCurrentWhenActive="page"
                 closeMobileSidebarOnClick
               >
-                Teste de API
+                <ng-icon name="lucideMicroscope" />
+                <span>Teste de API</span>
               </a>
             </li>
           </ul>
@@ -58,9 +60,16 @@
 
     <ul hlmSidebarMenu>
       <li hlmSidebarMenuItem>
+        @if (sessionActive() !== true) {
+        <a hlmSidebarMenuButton href="/auth/login" closeMobileSidebarOnClick>
+          <ng-icon name="lucideLogIn" />
+          <span>Entrar</span>
+        </a>
+        } @else {
         <button type="button" hlmSidebarMenuButton [disabled]="signingOut()" (click)="logout()">
-          {{ signingOut() ? 'Saindo...' : 'Sair' }}
+          <ng-icon name="lucideLogOut" />{{ signingOut() ? 'Saindo...' : 'Sair' }}
         </button>
+        }
       </li>
     </ul>
   </div>

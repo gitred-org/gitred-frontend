@@ -2,8 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { JsonPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { HlmButtonImports } from '../../../libs/ui/button/src';
-import { ForgejoApiService, type ForgejoUser } from '../auth/forgejo-api.service';
+import { HlmButtonImports } from '../../../../libs/ui/button/src';
+import { ForgejoApiService, type ForgejoUser } from '../../core/auth/forgejo-api.service';
 
 @Component({
   imports: [JsonPipe, ...HlmButtonImports],

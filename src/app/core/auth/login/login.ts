@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { HlmButtonImports } from '../../../../libs/ui/button/src';
+import { HlmButtonImports } from '../../../../../libs/ui/button/src';
 import { SessionService } from '../session.service';
 
 @Component({
