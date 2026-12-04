@@ -1,5 +1,5 @@
 <header
-  class="flex h-12 shrink-0 items-center border-b border-border bg-card px-4 text-card-foreground md:px-6"
+  class="flex h-12 justify-between shrink-0 items-center border-b border-border bg-card px-4 text-card-foreground md:px-6"
   [style.margin-inline-start]="
     sidebarOverlaysNavbar() ? 'calc(var(--sidebar-width) * -1)' : null
   "
@@ -7,11 +7,16 @@
     sidebarOverlaysNavbar() ? 'calc(var(--sidebar-width) + 1.5rem)' : null
   "
 >
-  <button
-    type="button"
-    hlmSidebarTrigger
-    srOnlyText="Alternar menu de navegação"
-    aria-label="Alternar menu de navegação"
-    [attr.aria-expanded]="sidebarExpanded()"
-  ></button>
+  <div>
+    <button
+      type="button"
+      hlmSidebarTrigger
+      srOnlyText="Alternar menu de navegação"
+      aria-label="Alternar menu de navegação"
+      [attr.aria-expanded]="sidebarExpanded()"
+    ></button>
+  </div>
+  <div>
+    <app-search />
+  </div>
 </header>

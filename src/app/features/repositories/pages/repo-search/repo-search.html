@@ -1,0 +1,92 @@
+@if (!hasSearched()) {
+  <section hlmEmpty>
+    <div hlmEmptyHeader>
+      <h2 hlmEmptyTitle>Busque repositórios</h2>
+      <p hlmEmptyDescription>Os resultados aparecerão aqui após a pesquisa.</p>
+    </div>
+  </section>
+} @else {
+  <section class="flex flex-col gap-4">
+    <header class="flex flex-col gap-1">
+      <h2 class="text-lg font-semibold">Repositórios</h2>
+      <p class="text-sm text-muted-foreground">Repositórios encontrados para  “{{ query() }}”</p>
+    </header>
+
+    @if (loading()) {
+      <div
+        class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        role="status"
+        aria-label="Buscando repositórios"
+      >
+        <span class="sr-only">Buscando repositórios...</span>
+        <hlm-skeleton class="h-48 w-full" />
+        <hlm-skeleton class="h-48 w-full" />
+        <hlm-skeleton class="h-48 w-full" />
+      </div>
+    } @else if (errorMessage(); as error) {
+      <p class="text-sm text-destructive" role="alert">{{ error }}</p>
+    } @else if (repositories().length === 0) {
+      <section hlmEmpty>
+        <div hlmEmptyHeader>
+          <h3 hlmEmptyTitle>Nenhum repositório encontrado</h3>
+          <p hlmEmptyDescription>
+            Não encontramos repositórios para “{{ query() }}”. Tente outro termo.
+          </p>
+        </div>
+      </section>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (repository of repositories(); track repository.id) {
+          <hlm-card size="sm" class="h-full">
+            <hlm-card-header>
+              <div class="flex min-w-0 items-start gap-3">
+                <hlm-avatar size="lg">
+                  <img
+                    hlmAvatarImage
+                    [src]="repository.owner.avatar_url"
+                    [alt]="repository.owner.login"
+                  />
+                  <span hlmAvatarFallback>
+                    {{ repository.owner.login.slice(0, 2).toUpperCase() }}
+                  </span>
+                </hlm-avatar>
+                <div class="min-w-0 flex-1">
+                  <a
+                    class="hover:underline"
+                    [href]="repository.html_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <h3 hlmCardTitle class="truncate">{{ repository.name }}</h3>
+                  </a>
+                  <p hlmCardDescription class="truncate">{{ repository.full_name }}</p>
+                </div>
+                @if (repository.private) {
+                  <span class="shrink-0 text-xs text-muted-foreground">Privado</span>
+                }
+              </div>
+            </hlm-card-header>
+
+            <div hlmCardContent class="flex flex-1 flex-col gap-3">
+              <p class="line-clamp-3 text-sm text-muted-foreground">
+                {{ repository.description || 'Sem descrição informada.' }}
+              </p>
+              @if (repository.topics.length > 0) {
+                <p class="text-xs text-muted-foreground">
+                  Tópicos: {{ repository.topics.join(', ') }}
+                </p>
+              }
+            </div>
+
+            <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span>{{ repository.language || 'Linguagem não informada' }}</span>
+              <span>Estrelas: {{ repository.stars_count }}</span>
+              <span>Forks: {{ repository.forks_count }}</span>
+              <span>Atualizado: {{ repository.updated_at | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          </hlm-card>
+        }
+      </div>
+    }
+  </section>
+}

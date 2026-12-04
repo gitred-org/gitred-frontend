@@ -12,7 +12,8 @@ src/
 │   │   │   ├── app-shell/             // Layout principal após autenticação.
 │   │   │   ├── header/                // Barra superior.
 │   │   │   └── navigation/            // Navegação lateral ou principal.
-│   │   └── config/                    // Configurações globais e tokens.
+│   │   ├── services/                  // Serviços do angular.
+│   │   └── theme/                     // Configurações de cores e temas.
 │   │
 │   ├── shared/                        // Peças reutilizáveis sem regra de negócio.
 │   │   ├── ui/                        // Botões, diálogos, avatares e outros elementos.
@@ -34,8 +35,7 @@ src/
 │   │   ├── code/                      // Navegação de arquivos e visualização de código.
 │   │   ├── profile/                   // Perfil, organizações e contribuições.
 │   │   ├── notifications/             // Notificações e preferências.
-│   │   ├── settings/                  // Configurações de conta e preferências.
-│   │   └── theme/                     // Configurações de cores e temas.
+│   │   └── settings/                  // Configurações de conta e preferências.
 │   │
 │   └── testing/                       // Utilitários de teste compartilhados.
 │

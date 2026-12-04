@@ -1,8 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { HlmSidebarService, HlmSidebarTrigger } from '@spartan-ng/helm/sidebar';
+import { Search } from '../../../features/home/search/search';
 
 @Component({
-  imports: [HlmSidebarTrigger],
+  imports: [HlmSidebarTrigger, Search],
   selector: 'app-navbar',
   templateUrl: './header.html',
   styleUrl: './header.css',

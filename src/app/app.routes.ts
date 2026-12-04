@@ -9,5 +9,26 @@ export const routes: Routes = [
     path: 'test-api',
     loadComponent: () => import('./testing/test-api/test-api').then((module) => module.TestApi),
   },
+  {
+    path: 'search',
+    loadComponent: () =>
+      import('./features/home/search/search-results').then(
+        (module) => module.SearchResults,
+      ),
+  },
+  {
+    path: 'repositories/search',
+    loadComponent: () =>
+      import('./features/home/search/search-results').then(
+        (module) => module.SearchResults,
+      ),
+  },
+  {
+    path: 'users/search',
+    loadComponent: () =>
+      import('./features/home/search/search-results').then(
+        (module) => module.SearchResults,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];
