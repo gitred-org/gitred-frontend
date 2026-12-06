@@ -5,6 +5,7 @@ import {
   RepositoryCreateRequest,
   RepositoryCreateResponse,
   RepositoryDetails,
+  RepositoryBranches,
   RepositorySearchResponse,
   RepositorySummary,
 } from './repositories.interface';
@@ -64,6 +65,12 @@ export class RepositoriesService {
     return this.http.get<RepositoryContentEntry[] | RepositoryContentEntry>(
       `/api/repos/${repositoryPath}/contents${filePath}`,
       { params: { ref } },
+    );
+  }
+
+  repositoriesBranches(owner: string, repository: string) {
+    return this.http.get<RepositoryBranches[]>(
+      `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/branches`,
     );
   }
 
