@@ -1,0 +1,90 @@
+<hlm-sidebar
+  collapsible="icon"
+  srOnlySheetTitle="Navegação principal"
+  srOnlySheetDescription="Links para navegar pela aplicação."
+>
+  <div hlmSidebarHeader>
+    <img
+      routerLink="/"
+      src="images/logo.png"
+      alt="Logo GitRed"
+      class="mr-2 inline h-8 w-8 cursor-pointer"
+    />
+  </div>
+
+  <div hlmSidebarContent>
+    <div hlmSidebarGroup>
+      <div hlmSidebarGroupLabel>Menu</div>
+      <div hlmSidebarGroupContent>
+        <nav aria-label="Navegação principal">
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                routerLink="/"
+                routerLinkActive
+                #homeLink="routerLinkActive"
+                [routerLinkActiveOptions]="{ exact: true }"
+                [isActive]="homeLink.isActive"
+                ariaCurrentWhenActive="page"
+                closeMobileSidebarOnClick
+              >
+                <ng-icon name="lucideHome" />
+                <span>Início</span>
+              </a>
+            </li>
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                routerLink="/test-api"
+                routerLinkActive
+                #apiLink="routerLinkActive"
+                [isActive]="apiLink.isActive"
+                ariaCurrentWhenActive="page"
+                closeMobileSidebarOnClick
+              >
+                <ng-icon name="lucideMicroscope" />
+                <span>Teste de API</span>
+              </a>
+            </li>
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                routerLink="/repo-list"
+                routerLinkActive
+                #repositoriesLink="routerLinkActive"
+                [isActive]="repositoriesLink.isActive"
+                ariaCurrentWhenActive="page"
+                closeMobileSidebarOnClick
+              >
+                <ng-icon name="lucideBookMarked" />
+                <span>Repositórios</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <div hlmSidebarFooter>
+    @if (logoutError(); as error) {
+    <p class="px-2 text-sm text-destructive" role="alert">{{ error }}</p>
+    }
+
+    <ul hlmSidebarMenu>
+      <li hlmSidebarMenuItem>
+        @if (sessionActive() !== true) {
+        <a hlmSidebarMenuButton href="/auth/login" closeMobileSidebarOnClick>
+          <ng-icon name="lucideLogIn" />
+          <span>Entrar</span>
+        </a>
+        } @else {
+        <button type="button" hlmSidebarMenuButton [disabled]="signingOut()" (click)="logout()">
+          <ng-icon name="lucideLogOut" />{{ signingOut() ? 'Saindo...' : 'Sair' }}
+        </button>
+        }
+      </li>
+    </ul>
+  </div>
+</hlm-sidebar>

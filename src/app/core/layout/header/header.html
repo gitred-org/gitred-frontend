@@ -1,0 +1,23 @@
+<header
+  class="flex h-12 justify-between shrink-0 items-center border-b border-border bg-card px-4 text-card-foreground md:px-6"
+  [style.margin-inline-start]="
+    sidebarOverlaysNavbar() ? 'calc(var(--sidebar-width) * -1)' : null
+  "
+  [style.padding-inline-start]="
+    sidebarOverlaysNavbar() ? 'calc(var(--sidebar-width) + 1.5rem)' : null
+  "
+>
+  <div>
+    <button
+      type="button"
+      hlmSidebarTrigger
+      srOnlyText="Alternar menu de navegação"
+      aria-label="Alternar menu de navegação"
+      [attr.aria-expanded]="sidebarExpanded()"
+    ></button>
+  </div>
+  <div class="flex items-center gap-2">
+    <app-create />
+    <app-search />
+  </div>
+</header>

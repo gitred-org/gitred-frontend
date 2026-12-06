@@ -1,0 +1,87 @@
+@if (!hasSearched()) {
+<section hlmEmpty class="min-h-[50svh]">
+  <div hlmEmptyHeader>
+    <h1 hlmEmptyTitle>Busque usuários</h1>
+    <p hlmEmptyDescription>Digite um termo na busca para encontrar usuários.</p>
+  </div>
+</section>
+} @else {
+<section class="flex flex-col gap-6">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-xl font-semibold">Usuários</h1>
+    <p class="text-sm text-muted-foreground">Usuários encontrados para “{{ query() }}”</p>
+  </header>
+
+  @if (loading()) {
+  <div
+    class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+    role="status"
+    aria-label="Buscando usuários"
+  >
+    <span class="sr-only">Buscando usuários...</span>
+    <hlm-skeleton class="h-48 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+  </div>
+  } @else if (errorMessage(); as error) {
+  <p class="text-sm text-destructive" role="alert">{{ error }}</p>
+  } @else if (users().length === 0) {
+  <section hlmEmpty>
+    <div hlmEmptyHeader>
+      <h2 hlmEmptyTitle>Nenhum usuário encontrado</h2>
+      <p hlmEmptyDescription>Não encontramos usuários para “{{ query() }}”. Tente outro termo.</p>
+    </div>
+  </section>
+  } @else {
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    @for (user of users(); track user.id) {
+    <hlm-card size="sm" class="h-full">
+      <hlm-card-header>
+        <div class="flex min-w-0 items-start gap-3">
+          <hlm-avatar size="lg">
+            <img hlmAvatarImage [src]="user.avatar_url" [alt]="user.login" />
+            <span hlmAvatarFallback> {{ user.login.slice(0, 2).toUpperCase() }} </span>
+          </hlm-avatar>
+          <div class="min-w-0 flex-1">
+            <a
+              class="hover:underline"
+              [href]="user.html_url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h2 hlmCardTitle class="truncate">{{ user.full_name || user.login }}</h2>
+            </a>
+            <p hlmCardDescription class="truncate">@{{ user.login }}</p>
+          </div>
+        </div>
+      </hlm-card-header>
+
+      <div hlmCardContent class="flex flex-1 flex-col gap-3">
+        <p class="line-clamp-3 text-sm text-muted-foreground">
+          {{ user.description || 'Sem descrição informada.' }}
+        </p>
+        @if (user.location) {
+        <p class="text-sm text-muted-foreground">{{ user.location }}</p>
+        } @if (user.website) {
+        <a
+          class="truncate text-sm text-primary hover:underline"
+          [href]="user.website"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ user.website }}
+        </a>
+        }
+      </div>
+
+      <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span>Seguidores: {{ user.followers_count }}</span>
+        <span>Seguindo: {{ user.following_count }}</span>
+        <span>Repositórios estrelados: {{ user.starred_repos_count }}</span>
+      </div>
+    </hlm-card>
+    }
+  </div>
+  }
+</section>
+}

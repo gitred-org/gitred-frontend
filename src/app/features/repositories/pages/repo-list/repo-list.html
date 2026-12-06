@@ -1,0 +1,103 @@
+@if (loading()) {
+  <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Carregando repositórios">
+    <span class="sr-only">Carregando repositórios...</span>
+    <hlm-skeleton class="h-48 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+  </section>
+} @else if (errorMessage()) {
+  <div hlmAlert variant="destructive">
+    <h1 hlmAlertTitle>Não foi possível carregar os repositórios</h1>
+    <p hlmAlertDescription>{{ errorMessage() }}</p>
+  </div>
+} @else {
+  <section class="flex flex-col gap-4">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-2xl font-semibold">Repositórios</h1>
+      <p class="text-sm text-muted-foreground">
+        Repositórios públicos do Forgejo e seus repositórios privados.
+      </p>
+    </header>
+
+    @if (repositories().length === 0) {
+      <section hlmEmpty>
+        <div hlmEmptyHeader>
+          <h2 hlmEmptyTitle>Nenhum repositório encontrado</h2>
+          <p hlmEmptyDescription>
+            Não há repositórios públicos ou privados disponíveis para sua conta.
+          </p>
+        </div>
+      </section>
+    } @else {
+      <p class="text-sm text-muted-foreground">
+        {{ repositories().length }} repositórios carregados
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (repository of repositories(); track repository.id) {
+          <hlm-card size="sm" class="h-full">
+            <hlm-card-header>
+              <div class="flex min-w-0 items-start gap-3">
+                <hlm-avatar size="lg">
+                  <img
+                    hlmAvatarImage
+                    [src]="repository.owner.avatar_url"
+                    [alt]="repository.owner.login"
+                  />
+                  <span hlmAvatarFallback>
+                    {{ repository.owner.login.slice(0, 2).toUpperCase() }}
+                  </span>
+                </hlm-avatar>
+                <div class="min-w-0 flex-1">
+                  <a
+                    class="hover:underline"
+                    [routerLink]="['/repositories', repository.owner.login, repository.name]"
+                  >
+                    <h2 hlmCardTitle class="truncate">{{ repository.name }}</h2>
+                  </a>
+                  <p hlmCardDescription class="truncate">{{ repository.full_name }}</p>
+                </div>
+                <span class="shrink-0 text-xs text-muted-foreground">
+                  {{ repository.private ? 'Privado' : 'Público' }}
+                </span>
+              </div>
+            </hlm-card-header>
+
+            <div hlmCardContent class="flex flex-1 flex-col gap-3">
+              <p class="line-clamp-3 text-sm text-muted-foreground">
+                {{ repository.description || 'Sem descrição informada.' }}
+              </p>
+              @if (repository.topics.length > 0) {
+                <p class="text-xs text-muted-foreground">
+                  Tópicos: {{ repository.topics.join(', ') }}
+                </p>
+              }
+            </div>
+
+            <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span>{{ repository.language || 'Linguagem não informada' }}</span>
+              <span>Estrelas: {{ repository.stars_count }}</span>
+              <span>Forks: {{ repository.forks_count }}</span>
+              <span>Atualizado: {{ repository.updated_at | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          </hlm-card>
+        }
+      </div>
+    }
+
+    @if (loadMoreError()) {
+      <div hlmAlert variant="destructive">
+        <h2 hlmAlertTitle>Não foi possível carregar mais repositórios</h2>
+        <p hlmAlertDescription>{{ loadMoreError() }}</p>
+      </div>
+    }
+
+    @if (hasMore()) {
+      <div class="flex justify-center">
+        <button hlmBtn variant="outline" [disabled]="loadingMore()" (click)="loadMore()">
+          {{ loadingMore() ? 'Carregando...' : 'Carregar mais repositórios' }}
+        </button>
+      </div>
+    }
+  </section>
+}

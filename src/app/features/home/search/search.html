@@ -1,0 +1,14 @@
+<hlm-field>
+  <hlm-button-group>
+    <input
+      #searchInput
+      hlmInput
+      id="searchInput"
+      placeholder="Buscar repositórios e usuários..."
+      (keydown.enter)="search(searchInput.value)"
+    />
+    <button hlmBtn type="button" variant="outline" (click)="search(searchInput.value)">
+      Buscar
+    </button>
+  </hlm-button-group>
+</hlm-field>
