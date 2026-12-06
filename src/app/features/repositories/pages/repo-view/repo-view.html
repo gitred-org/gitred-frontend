@@ -126,9 +126,18 @@
       <section hlmCard>
         <div hlmCardHeader>
           <h2 hlmCardTitle>Arquivos</h2>
-          <p hlmCardDescription>
-            Branch padrão: {{ repository.default_branch || 'main' }}
-          </p>
+          <label class="flex flex-col gap-2 text-sm">
+            <span>Branch</span>
+            <hlm-native-select
+              [value]="selectedBranch()"
+              (valueChange)="setContentByBranch($event ?? '')"
+              aria-label="Branch do repositório"
+            >
+              @for (branch of branches(); track branch.name) {
+                <option hlmNativeSelectOption [value]="branch.name">{{ branch.name }}</option>
+              }
+            </hlm-native-select>
+          </label>
         </div>
         <div hlmCardContent class="flex flex-col gap-4">
           @if (currentPath()) {

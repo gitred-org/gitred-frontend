@@ -62,3 +62,15 @@ export interface RepositoryContentEntry {
   html_url: string;
   download_url: string | null;
 }
+
+export interface RepositoryBranches{
+  commit: any;
+  effective_branch_protection_name: string;
+  enable_status_check: boolean;
+  name: string;
+  protected: boolean;
+  required_approvals: number;
+  status_check_contexts: any[]
+  user_can_merge: boolean;
+  user_can_push: boolean;
+}
