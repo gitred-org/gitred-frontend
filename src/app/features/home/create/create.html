@@ -1,11 +1,14 @@
+<!-- Botão que abre o menu suspenso de ações de criação. -->
 <button hlmBtn type="button" variant="outline" [hlmDropdownMenuTrigger]="menu" align="start">
   <ng-icon name="lucidePlus" />
   <ng-icon name="lucideChevronDown" />
 </button>
 
+<!-- Template nomeado, exibido quando o botão acima ativa o dropdown. -->
 <ng-template #menu>
   <hlm-dropdown-menu>
     <hlm-dropdown-menu-group>
+      <!-- RouterLink navega para o formulário sem recarregar a aplicação. -->
       <button hlmDropdownMenuItem routerLink="/repositories/create">
         <ng-icon name="lucidePlus" />
         Criar Repositório

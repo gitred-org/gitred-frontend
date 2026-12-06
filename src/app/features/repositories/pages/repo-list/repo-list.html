@@ -1,4 +1,6 @@
+<!-- A lista distingue carregamento inicial, falha global e conteúdo carregado. -->
 @if (loading()) {
+  <!-- Skeleton mantém a estrutura visual enquanto as duas primeiras listas carregam. -->
   <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Carregando repositórios">
     <span class="sr-only">Carregando repositórios...</span>
     <hlm-skeleton class="h-48 w-full" />
@@ -6,11 +8,13 @@
     <hlm-skeleton class="h-48 w-full" />
   </section>
 } @else if (errorMessage()) {
+  <!-- Erro da carga inicial: sem os dados, as listas não são apresentadas. -->
   <div hlmAlert variant="destructive">
     <h1 hlmAlertTitle>Não foi possível carregar os repositórios</h1>
     <p hlmAlertDescription>{{ errorMessage() }}</p>
   </div>
 } @else {
+  <!-- Conteúdo principal dividido em repositórios pessoais e públicos. -->
   <div class="flex flex-col gap-8">
     <header class="flex flex-col gap-1">
       <h1 class="text-2xl font-semibold">Repositórios</h1>
@@ -28,6 +32,7 @@
       </header>
 
       @if (userRepositories().length === 0) {
+        <!-- Orientação exibida quando a conta ainda não tem repositórios. -->
         <section hlmEmpty>
           <div hlmEmptyHeader>
             <h3 hlmEmptyTitle>Nenhum repositório na sua conta</h3>
@@ -38,6 +43,7 @@
         </section>
       } @else {
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <!-- track repository.id fornece uma chave estável para cada cartão. -->
           @for (repository of userRepositories(); track repository.id) {
             <hlm-card size="sm" class="h-full">
               <hlm-card-header>
@@ -91,6 +97,7 @@
         </div>
       }
 
+      <!-- Erro de paginação não remove os itens pessoais já carregados. -->
       @if (userLoadMoreError()) {
         <div hlmAlert variant="destructive">
           <h3 hlmAlertTitle>Não foi possível carregar mais repositórios da sua conta</h3>
@@ -100,6 +107,7 @@
 
       @if (hasMoreUser()) {
         <div class="flex justify-center">
+          <!-- Botão bloqueado durante a chamada para evitar requisições duplicadas. -->
           <button
             hlmBtn
             variant="outline"
@@ -123,6 +131,7 @@
       </header>
 
       @if (publicRepositories().length === 0) {
+        <!-- Estado vazio próprio da lista pública. -->
         <section hlmEmpty>
           <div hlmEmptyHeader>
             <h3 hlmEmptyTitle>Nenhum repositório público encontrado</h3>
@@ -135,6 +144,7 @@
         </p>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <!-- track repository.id permite atualizar cartões sem recriar a lista inteira. -->
           @for (repository of publicRepositories(); track repository.id) {
             <hlm-card size="sm" class="h-full">
               <hlm-card-header>
@@ -190,6 +200,7 @@
         </div>
       }
 
+      <!-- Erro de paginação pública é independente da carga inicial. -->
       @if (publicLoadMoreError()) {
         <div hlmAlert variant="destructive">
           <h3 hlmAlertTitle>Não foi possível carregar mais repositórios públicos</h3>
@@ -199,6 +210,7 @@
 
       @if (hasMorePublic()) {
         <div class="flex justify-center">
+          <!-- Carrega a próxima página e apresenta o estado de espera no próprio botão. -->
           <button
             hlmBtn
             variant="outline"

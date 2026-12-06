@@ -1,15 +1,19 @@
+<!-- A página apresenta estados separados de carregamento, erro e perfil carregado. -->
 @if (loading()) {
+  <!-- Skeletons indicam que os dados principais ainda estão sendo solicitados. -->
   <section class="grid gap-4 sm:grid-cols-2" role="status" aria-label="Carregando perfil">
     <span class="sr-only">Carregando perfil...</span>
     <hlm-skeleton class="h-48 w-full" />
     <hlm-skeleton class="h-48 w-full" />
   </section>
 } @else if (errorMessage()) {
+  <!-- Falha da consulta principal do perfil. -->
   <div hlmAlert variant="destructive">
     <h1 hlmAlertTitle>Não foi possível carregar o perfil</h1>
     <p hlmAlertDescription>{{ errorMessage() }}</p>
   </div>
 } @else if (user(); as profile) {
+  <!-- Alias profile evita repetir a leitura do signal dentro do bloco. -->
   <section class="flex flex-col gap-6">
     <header class="flex flex-col gap-1">
       <h1 class="text-2xl font-semibold">Perfil do usuário</h1>
@@ -33,6 +37,7 @@
       </div>
     </section>
 
+    <!-- Indicadores simples apresentados a partir do objeto de perfil. -->
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Dados do usuário">
       <hlm-card size="sm">
         <hlm-card-header>
@@ -63,6 +68,7 @@
       </hlm-card>
     </section>
 
+    <!-- Lista complementar de repositórios públicos do perfil. -->
     <section class="flex flex-col gap-4" aria-labelledby="user-repositories-title">
       <header class="flex flex-col gap-1">
         <h2 id="user-repositories-title" class="text-xl font-semibold">Repositórios públicos</h2>
@@ -70,11 +76,13 @@
       </header>
 
       @if (repositoryError()) {
+        <!-- Erro isolado da lista; o perfil acima continua visível. -->
         <div hlmAlert variant="destructive">
           <h3 hlmAlertTitle>Não foi possível carregar os repositórios</h3>
           <p hlmAlertDescription>{{ repositoryError() }}</p>
         </div>
       } @else if (repositories().length === 0) {
+        <!-- Perfil carregado sem repositórios públicos para mostrar. -->
         <section hlmEmpty>
           <div hlmEmptyHeader>
             <h3 hlmEmptyTitle>Nenhum repositório público</h3>
@@ -83,6 +91,7 @@
         </section>
       } @else {
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <!-- O identificador do repositório mantém a identidade do cartão entre atualizações. -->
           @for (repository of repositories(); track repository.id) {
             <a
               class="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

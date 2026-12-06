@@ -1,3 +1,4 @@
+<!-- Formulário de criação e estados de resposta da API. -->
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
   <header class="flex flex-col gap-2">
     <h1 class="text-2xl font-semibold">Criar repositório</h1>
@@ -6,6 +7,7 @@
     </p>
   </header>
 
+  <!-- Erro é apresentado em região acessível quando o envio não conclui. -->
   @if (errorMessage()) {
     <div hlmAlert variant="destructive" role="alert">
       <h2 hlmAlertTitle>Não foi possível criar o repositório</h2>
@@ -13,6 +15,7 @@
     </div>
   }
 
+  <!-- Resultado de sucesso; o link usa a URL formatada pelo componente. -->
   @if (createdRepository(); as repository) {
     <div hlmAlert>
       <h2 hlmAlertTitle>Repositório criado</h2>
@@ -35,10 +38,12 @@
       <p hlmCardDescription>Escolha um nome e defina a visibilidade do repositório.</p>
     </div>
 
+    <!-- Cancela o submit nativo do navegador para deixar Angular controlar o envio. -->
     <form (submit)="onSubmit(); $event.preventDefault()" class="flex flex-col gap-6">
       <div hlmCardContent class="flex flex-col gap-6">
         <div hlmField>
           <label hlmFieldLabel for="repository-name">Nome do repositório</label>
+          <!-- formField conecta o controle HTML ao estado e validações do Signal Form. -->
           <input
             hlmInput
             id="repository-name"
@@ -46,7 +51,9 @@
             [formField]="repositoryForm.name"
           />
           <p hlmFieldDescription>O nome é obrigatório e será usado no endereço do repositório.</p>
+          <!-- Exibe erros somente depois que a pessoa tocou no campo. -->
           @if (repositoryForm.name().touched() && repositoryForm.name().errors().length > 0) {
+            <!-- @for cria uma mensagem por erro; track kind mantém identidade estável. -->
             @for (error of repositoryForm.name().errors(); track error.kind) {
               <hlm-field-error>{{ error.message }}</hlm-field-error>
             }
@@ -55,6 +62,7 @@
 
         <div hlmField>
           <label hlmFieldLabel for="repository-description">Descrição (opcional)</label>
+          <!-- A descrição é opcional e também é ligada ao modelo pelo Signal Form. -->
           <textarea
             hlmTextarea
             id="repository-description"
@@ -64,6 +72,7 @@
         </div>
 
         <div hlmField orientation="horizontal">
+          <!-- Binding de propriedade mostra o valor; o evento passa a nova escolha ao componente. -->
           <hlm-checkbox
             inputId="repository-private"
             [checked]="repositoryModel().private"
@@ -77,6 +86,7 @@
       </div>
 
       <div hlmCardFooter class="justify-end">
+        <!-- Evita envios simultâneos e troca o texto enquanto a API cria o repositório. -->
         <button hlmBtn type="submit" [disabled]="isCreating()">
           {{ isCreating() ? 'Criando...' : 'Criar repositório' }}
         </button>

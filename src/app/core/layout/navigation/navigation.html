@@ -1,8 +1,14 @@
+<!--
+  Componente visual da barra lateral do Spartan UI.
+  O modo "icon" permite recolher o painel; os textos srOnly descrevem o painel móvel
+  para tecnologias assistivas.
+-->
 <hlm-sidebar
   collapsible="icon"
   srOnlySheetTitle="Navegação principal"
   srOnlySheetDescription="Links para navegar pela aplicação."
 >
+  <!-- Cabeçalho da barra lateral: a marca também funciona como link para o painel. -->
   <div hlmSidebarHeader>
     <img
       routerLink="/dashboard"
@@ -12,6 +18,7 @@
     />
   </div>
 
+  <!-- Área principal dos links de navegação. -->
   <div hlmSidebarContent>
     <div hlmSidebarGroup>
       <div hlmSidebarGroupLabel>Menu</div>
@@ -19,6 +26,10 @@
         <nav aria-label="Navegação principal">
           <ul hlmSidebarMenu>
             <li hlmSidebarMenuItem>
+              <!--
+                routerLinkActive acompanha a rota atual. A referência #homeLink expõe o
+                estado da diretiva; "exact: true" evita ativar Início em rotas filhas.
+              -->
               <a
                 hlmSidebarMenuButton
                 routerLink="/dashboard"
@@ -33,6 +44,8 @@
                 <span>Início</span>
               </a>
             </li>
+            <!-- Link de diagnóstico mantido desativado na navegação principal.
+                 A rota /test-api continua definida em app.routes.ts. -->
             <!--
             <li hlmSidebarMenuItem>
               <a
@@ -50,6 +63,7 @@
             </li>
             -->
             <li hlmSidebarMenuItem>
+              <!-- O estado ativo também é usado pelo Spartan para destacar este item de navegação. -->
               <a
                 hlmSidebarMenuButton
                 routerLink="/repo-list"
@@ -69,15 +83,19 @@
     </div>
   </div>
 
+  <!-- Rodapé: mensagens de erro, link de perfil e ações de autenticação. -->
   <div hlmSidebarFooter>
+    <!-- @if é o controle de fluxo do Angular; "as error" guarda o valor do signal para este bloco. -->
     @if (logoutError(); as error) {
     <p class="px-2 text-sm text-destructive" role="alert">{{ error }}</p>
     }
 
     <ul hlmSidebarMenu>
       <li hlmSidebarMenuItem>
-                    @if (currentUsername(); as username) {
+        <!-- O link de perfil só existe depois que um login foi carregado. -->
+        @if (currentUsername(); as username) {
               <li hlmSidebarMenuItem>
+                <!-- A forma em array monta /users/{username} sem concatenar segmentos manualmente. -->
                 <a
                   hlmSidebarMenuButton
                   [routerLink]="['/users', username]"
@@ -93,13 +111,16 @@
                 </a>
               </li>
             }
+        <!-- A comparação explícita evita mostrar Sair enquanto o estado da sessão ainda é null. -->
         @if (sessionActive() !== true) {
         <a hlmSidebarMenuButton href="/auth/login" closeMobileSidebarOnClick>
           <ng-icon name="lucideLogIn" />
           <span>Entrar</span>
         </a>
         } @else {
+          <!-- [disabled] reflete o estado de envio; (click) chama logout() quando há interação. -->
         <button type="button" hlmSidebarMenuButton [disabled]="signingOut()" (click)="logout()">
+            <!-- A expressão ternária troca o rótulo durante a chamada assíncrona de logout. -->
           <ng-icon name="lucideLogOut" />{{ signingOut() ? 'Saindo...' : 'Sair' }}
         </button>
         }

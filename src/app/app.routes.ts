@@ -2,26 +2,34 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
+/**
+ * Tabela central de navegação.
+ * loadComponent importa páginas sob demanda, separando o código por rota.
+ */
 export const routes: Routes = [
   {
+    // A rota inicial é destinada a visitantes; guestGuard redireciona sessões ativas.
     path: '',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./core/auth/login/login').then((module) => module.Login),
   },
   {
+    // Páginas internas exigem uma sessão confirmada pelo authGuard.
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/pages/dashboard/dashboard').then((module) => module.Dashboard),
   },
   {
+    // Ferramenta interna para consultar diretamente a API do Forgejo.
     path: 'test-api',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./testing/test-api/test-api').then((module) => module.TestApi),
   },
   {
+    // Resultados gerais reúnem busca de repositórios e de usuários.
     path: 'search',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -30,6 +38,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // Lista repositórios da conta atual e projetos públicos.
     path: 'repo-list',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -38,6 +47,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // Formulário para criar um repositório.
     path: 'repositories/create',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -46,6 +56,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // Alias que também abre a página conjunta de resultados.
     path: 'repositories/search',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -54,6 +65,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // Alias de busca de usuários; a página também mostra repositórios.
     path: 'users/search',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -62,6 +74,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // O segmento username identifica o perfil a ser consultado.
     path: 'users/:username',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -70,6 +83,7 @@ export const routes: Routes = [
       ),
   },
   {
+    // Os dois segmentos identificam proprietário e repositório.
     path: 'repositories/:owner/:repo',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -77,5 +91,6 @@ export const routes: Routes = [
         (module) => module.RepoView,
       ),
   },
+  // Qualquer caminho não reconhecido retorna à rota inicial.
   { path: '**', redirectTo: '' },
 ];

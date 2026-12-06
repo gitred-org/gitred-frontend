@@ -4,14 +4,23 @@ import { TestBed } from '@angular/core/testing';
 import { SessionService } from './session.service';
 import { accessTokenInterceptor } from './access-token.interceptor';
 
+/**
+ * Testes unitários do serviço de sessão e da integração dele com o interceptor.
+ * HttpTestingController permite responder às chamadas HTTP sem acessar o backend real.
+ */
 describe('SessionService', () => {
+  /** Instância do serviço criado pelo injetor de teste do Angular. */
   let service: SessionService;
+
+  /** Controlador que inspeciona e responde às requisições HTTP de teste. */
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
+    // Isola cada caso removendo dados deixados no localStorage pelo teste anterior.
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
+        // Registra o interceptor real e substitui a rede pelo controlador de teste.
         provideHttpClient(withInterceptors([accessTokenInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -21,10 +30,12 @@ describe('SessionService', () => {
   });
 
   afterEach(() => {
+    // Falha o teste se alguma requisição esperada não tiver sido respondida.
     httpTesting.verify();
     localStorage.clear();
   });
 
+  // Confere obtenção, envio com cookies e persistência do token e da expiração.
   it('stores the BFF token and requests it with the session cookie', () => {
     let result: string | null | undefined;
 
@@ -43,6 +54,7 @@ describe('SessionService', () => {
     );
   });
 
+  // Uma resposta 401 significa que o backend não reconhece a sessão do navegador.
   it('clears the stored token when the BFF reports no valid cookie session', () => {
     localStorage.setItem('gitred_access_token', 'stale-token');
     localStorage.setItem('gitred_access_token_expires_at', String(Date.now() + 60_000));
@@ -59,6 +71,7 @@ describe('SessionService', () => {
     expect(localStorage.getItem('gitred_access_token_expires_at')).toBeNull();
   });
 
+  // Erros diferentes de 401 devem continuar como erros e não virar logout silencioso.
   it('leaves session status unresolved when verification fails unexpectedly', () => {
     let requestFailed = false;
 
@@ -73,6 +86,7 @@ describe('SessionService', () => {
     expect(service.sessionActive()).toBeNull();
   });
 
+  // O cache local só é removido depois que o endpoint de logout responde com sucesso.
   it('clears the local session after the BFF logs out successfully', () => {
     localStorage.setItem('gitred_access_token', 'gitred-token');
     localStorage.setItem('gitred_access_token_expires_at', String(Date.now() + 240_000));
@@ -91,6 +105,7 @@ describe('SessionService', () => {
     expect(localStorage.getItem('gitred_access_token_expires_at')).toBeNull();
   });
 
+  // Exercita a cadeia HTTP real: bearer adicionado à chamada e cache limpo após 401.
   it('attaches the stored token to BFF requests and clears it after a 401', () => {
     localStorage.setItem('gitred_access_token', 'gitred-token');
     localStorage.setItem('gitred_access_token_expires_at', String(Date.now() + 240_000));

@@ -12,7 +12,9 @@ import { RepositoriesService } from '../../../../core/services/repositories/repo
 import { provideIcons, NgIcon } from '@ng-icons/core';
 import { lucideStar, lucideGitFork, lucideCalendarDays } from '@ng-icons/lucide';
 
+/** Seção de resultados de repositórios dentro da página de busca geral. */
 @Component({
+  // Pipe de data, navegação, cartões, estados vazios e ícones usados no template.
   imports: [
     DatePipe,
     RouterLink,
@@ -29,19 +31,34 @@ import { lucideStar, lucideGitFork, lucideCalendarDays } from '@ng-icons/lucide'
   templateUrl: './repo-search.html',
 })
 export class RepoSearch {
+  /** Rota atual, usada para observar o parâmetro de consulta `q`. */
   private readonly route = inject(ActivatedRoute);
+
+  /** Serviço de busca de repositórios. */
   private readonly repositoriesService = inject(RepositoriesService);
 
+  /** Termo normalizado exibido no cabeçalho da seção. */
   protected readonly query = signal('');
+
+  /** Itens retornados pelo endpoint de busca. */
   protected readonly repositories = signal<RepositorySearchResponse['data']>([]);
+
+  /** Estado visual da chamada de busca. */
   protected readonly loading = signal(false);
+
+  /** Distingue a tela inicial de uma busca já iniciada sem resultados. */
   protected readonly hasSearched = signal(false);
+
+  /** Erro a exibir se a busca falhar. */
   protected readonly errorMessage = signal<string | null>(null);
 
+  /** Observa mudanças em `q` e executa uma busca para cada termo diferente. */
   constructor() {
     this.route.queryParamMap
       .pipe(
+        // ?. trata parâmetro ausente; ?? fornece string vazia como valor padrão.
         map((params) => params.get('q')?.trim() ?? ''),
+        // Ignora emissões consecutivas com o mesmo termo normalizado.
         distinctUntilChanged(),
         tap((query) => {
           this.query.set(query);
@@ -50,6 +67,7 @@ export class RepoSearch {
           this.errorMessage.set(null);
           this.loading.set(Boolean(query));
         }),
+        // switchMap troca a busca anterior pela mais recente; termo vazio não chama a API.
         switchMap((query) =>
           query
             ? this.repositoriesService.repositorieSearch(query).pipe(

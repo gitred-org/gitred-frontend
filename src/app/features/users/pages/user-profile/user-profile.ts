@@ -14,7 +14,9 @@ import { RepositoriesService } from '../../../../core/services/repositories/repo
 import { UserProfileResponse } from '../../../../core/services/users/users.interface';
 import { UsersService } from '../../../../core/services/users/users.service';
 
+/** Perfil público de usuário com uma amostra de seus repositórios. */
 @Component({
+  // Pipe de data, navegação e componentes visuais utilizados no template.
   imports: [
     DatePipe,
     RouterLink,
@@ -29,19 +31,38 @@ import { UsersService } from '../../../../core/services/users/users.service';
   templateUrl: './user-profile.html',
 })
 export class UserProfile {
+  /** Parâmetro username da rota atual. */
   private readonly route = inject(ActivatedRoute);
+
+  /** Serviço que obtém os dados do perfil. */
   private readonly usersService = inject(UsersService);
+
+  /** Serviço que obtém repositórios associados ao perfil. */
   private readonly repositoriesService = inject(RepositoriesService);
 
+  /** Perfil carregado; null enquanto está pendente ou indisponível. */
   protected readonly user = signal<UserProfileResponse | null>(null);
+
+  /** Até seis repositórios públicos exibidos na página. */
   protected readonly repositories = signal<RepositorySummary[]>([]);
+
+  /** Indica carregamento da consulta inicial do perfil. */
   protected readonly loading = signal(true);
+
+  /** Erro que impede a exibição do próprio perfil. */
   protected readonly errorMessage = signal('');
+
+  /** Erro independente da seção de repositórios. */
   protected readonly repositoryError = signal('');
 
+  /**
+   * Observa o parâmetro username e busca perfil e repositórios.
+   * A lista é complementar: uma falha nela não precisa apagar um perfil carregado.
+   */
   constructor() {
     this.route.paramMap
       .pipe(
+        // ?. trata parâmetro ausente; ?? fornece string vazia como valor padrão.
         map((params) => params.get('username')?.trim() ?? ''),
         distinctUntilChanged(),
         tap(() => {
@@ -57,6 +78,7 @@ export class UserProfile {
             return of(null);
           }
 
+          // Falha na lista é tratada aqui para não interromper a chamada do perfil.
           const repositories = this.repositoriesService
             .repositorieListByUser(username, 1, 6)
             .pipe(
@@ -72,6 +94,7 @@ export class UserProfile {
             user: this.usersService.userGet(username),
             repositories,
           }).pipe(
+            // Esta captura trata falhas do perfil, que é o dado principal da página.
             catchError((error: unknown) => {
               this.errorMessage.set(
                 this.getErrorMessage(error, 'Não foi possível carregar o perfil.'),
@@ -91,6 +114,13 @@ export class UserProfile {
       });
   }
 
+  /**
+   * Extrai uma mensagem da resposta HTTP ou mantém o fallback fornecido.
+   *
+   * @param error Erro recebido ao carregar perfil ou repositórios.
+   * @param fallback Mensagem usada quando a resposta não tem detalhe reconhecido.
+   * @returns Mensagem adequada para a seção que falhou.
+   */
   private getErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
       const responseBody: unknown = error.error;

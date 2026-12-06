@@ -1,3 +1,8 @@
+<!--
+  Barra superior compartilhada. As classes Tailwind definem o alinhamento e as cores;
+  os bindings de estilo ajustam os recuos quando a barra lateral cobre o cabeçalho.
+  Quando a condição é falsa, null remove o estilo inline correspondente.
+-->
 <header
   class="flex h-12 justify-between shrink-0 items-center border-b border-border bg-card px-4 text-card-foreground md:px-6"
   [style.margin-inline-start]="
@@ -8,6 +13,10 @@
   "
 >
   <div>
+    <!--
+      O trigger do Spartan controla o painel e fornece um rótulo acessível.
+      aria-expanded informa seu estado atual, atualizado pelo signal do componente.
+    -->
     <button
       type="button"
       hlmSidebarTrigger
@@ -16,6 +25,7 @@
       [attr.aria-expanded]="sidebarExpanded()"
     ></button>
   </div>
+  <!-- Ações reutilizáveis: menu de criação e busca geral. -->
   <div class="flex items-center gap-2">
     <app-create />
     <app-search />

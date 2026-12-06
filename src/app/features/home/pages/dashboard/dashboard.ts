@@ -10,8 +10,11 @@ import {
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { UsersService } from '../../../../core/services/users/users.service';
 
+/** Painel autenticado com atalhos para as principais áreas do GitRed. */
 @Component({
+  // Componentes e diretivas disponíveis no template standalone.
   imports: [HlmCardImports, NgIcon, RouterLink],
+  // Os ícones ficam registrados no escopo deste componente.
   providers: [
     provideIcons({
       lucideBookMarked,
@@ -24,10 +27,19 @@ import { UsersService } from '../../../../core/services/users/users.service';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
+  /** Serviço usado para descobrir qual perfil pertence à sessão atual. */
   private readonly usersService = inject(UsersService);
 
+  /** Login atual; null enquanto os dados ainda não chegaram ou não estão disponíveis. */
   protected readonly currentUsername = signal<string | null>(null);
+
+  /** Erro opcional da consulta de usuário, exibido junto aos atalhos. */
   protected readonly profileError = signal<string | null>(null);
+
+  /**
+   * Atalhos derivados do usuário atual.
+   * O spread (`...`) combina a lista base com o atalho de perfil quando há login.
+   */
   protected readonly shortcuts = computed(() => {
     const shortcuts = [
       {
@@ -46,6 +58,7 @@ export class Dashboard {
     const username = this.currentUsername();
 
     return username
+      // Codifica o login para que caracteres especiais sejam seguros no segmento da URL.
       ? [
           ...shortcuts,
           {
@@ -58,6 +71,10 @@ export class Dashboard {
       : shortcuts;
   });
 
+  /**
+   * Carrega o usuário ao criar o painel para decidir se o atalho de perfil aparece.
+   * takeUntilDestroyed encerra a inscrição quando o componente é destruído.
+   */
   constructor() {
     this.usersService
       .userGetCurrent()
