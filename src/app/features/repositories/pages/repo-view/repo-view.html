@@ -1,0 +1,254 @@
+<!-- eslint-disable @angular-eslint/template/elements-content -->
+@if (loading()) {
+  <section class="flex flex-col gap-4" role="status" aria-label="Carregando repositório">
+    <hlm-skeleton class="h-10 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+  </section>
+} @else if (errorMessage()) {
+  <div hlmAlert variant="destructive">
+    <h1 hlmAlertTitle>Não foi possível abrir o repositório</h1>
+    <p hlmAlertDescription>{{ errorMessage() }}</p>
+  </div>
+} @else if (repository(); as repository) {
+  <div class="flex flex-col gap-6">
+    <header class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">{{ repository.owner.login }} /</p>
+      <h1 class="text-2xl font-semibold">{{ repository.name }}</h1>
+      <p class="text-muted-foreground">
+        {{ repository.description || 'Sem descrição informada.' }}
+      </p>
+    </header>
+
+    @if (repository.empty) {
+      <section hlmEmpty>
+        <div hlmEmptyHeader>
+          <h2 hlmEmptyTitle>Guia rápido</h2>
+          <p hlmEmptyDescription>
+            Este repositório ainda não tem arquivos. Use uma das opções abaixo para começar.
+          </p>
+        </div>
+
+        <div hlmEmptyContent class="flex w-full flex-col gap-6">
+          <section class="flex flex-col gap-3">
+            <h3 class="text-base font-semibold">Clonar este repositório</h3>
+            <p class="text-sm text-muted-foreground">
+              Precisa de ajuda com o clone? Visite a
+              <a
+                href="http://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline underline-offset-4"
+              >
+                Ajuda
+              </a>.
+            </p>
+            <div hlmCodeBlock>
+              <div hlmCodeBlockHeader>
+                <span hlmCodeBlockTitle>bash</span>
+                <div hlmCodeBlockActions>
+                  <button
+                    hlmCodeBlockCopyButton
+                    [value]="cloneCommand()"
+                    copyText="Copiar comando de clone"
+                    copiedText="Comando copiado"
+                  ></button>
+                </div>
+              </div>
+              <pre hlmCodeBlockContent [code]="cloneCommand()"></pre>
+            </div>
+          </section>
+
+          <section class="flex flex-col gap-3">
+            <h3 class="text-base font-semibold">
+              Criando um novo repositório por linha de comando
+            </h3>
+            <div hlmCodeBlock>
+              <div hlmCodeBlockHeader>
+                <span hlmCodeBlockTitle>bash</span>
+                <div hlmCodeBlockActions>
+                  <button
+                    hlmCodeBlockCopyButton
+                    [value]="initializeCommands()"
+                    copyText="Copiar comandos de inicialização"
+                    copiedText="Comandos copiados"
+                  ></button>
+                </div>
+              </div>
+              <pre hlmCodeBlockContent [code]="initializeCommands()"></pre>
+            </div>
+          </section>
+
+          <section class="flex flex-col gap-3">
+            <h3 class="text-base font-semibold">
+              Realizando push para um repositório existente por linha de comando
+            </h3>
+            <div hlmCodeBlock>
+              <div hlmCodeBlockHeader>
+                <span hlmCodeBlockTitle>bash</span>
+                <div hlmCodeBlockActions>
+                  <button
+                    hlmCodeBlockCopyButton
+                    [value]="pushCommands()"
+                    copyText="Copiar comandos de push"
+                    copiedText="Comandos copiados"
+                  ></button>
+                </div>
+              </div>
+              <pre hlmCodeBlockContent [code]="pushCommands()"></pre>
+            </div>
+          </section>
+        </div>
+      </section>
+    } @else {
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle>Clonar</h2>
+          <p hlmCardDescription>Use este comando para baixar o repositório.</p>
+        </div>
+        <div hlmCardContent>
+          <div hlmCodeBlock>
+            <div hlmCodeBlockHeader>
+              <span hlmCodeBlockTitle>bash</span>
+              <div hlmCodeBlockActions>
+                <button
+                  hlmCodeBlockCopyButton
+                  [value]="cloneCommand()"
+                  copyText="Copiar comando de clone"
+                  copiedText="Comando copiado"
+                ></button>
+              </div>
+            </div>
+            <pre hlmCodeBlockContent [code]="cloneCommand()"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle>Arquivos</h2>
+          <p hlmCardDescription>
+            Branch padrão: {{ repository.default_branch || 'main' }}
+          </p>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-4">
+          @if (currentPath()) {
+            <nav hlmBreadcrumb aria-label="Caminho dos arquivos">
+              <ol hlmBreadcrumbList>
+                <li hlmBreadcrumbItem>
+                  <button hlmBtn variant="ghost" size="sm" (click)="navigateTo('')">Raiz</button>
+                </li>
+                @for (segment of pathSegments(); track $index; let last = $last) {
+                  <li hlmBreadcrumbSeparator></li>
+                  <li hlmBreadcrumbItem>
+                    @if (last) {
+                      <span hlmBreadcrumbPage>{{ segment }}</span>
+                    } @else {
+                      <button
+                        hlmBtn
+                        variant="ghost"
+                        size="sm"
+                        (click)="navigateTo(breadcrumbPath($index))"
+                      >
+                        {{ segment }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ol>
+            </nav>
+          }
+
+          @if (directoryError()) {
+            <div hlmAlert variant="destructive">
+              <h3 hlmAlertTitle>Não foi possível carregar esta pasta</h3>
+              <p hlmAlertDescription>{{ directoryError() }}</p>
+            </div>
+          } @else if (directoryLoading()) {
+            <div class="flex flex-col gap-2" role="status" aria-label="Carregando arquivos">
+              <hlm-skeleton class="h-10 w-full" />
+              <hlm-skeleton class="h-10 w-full" />
+              <hlm-skeleton class="h-10 w-full" />
+            </div>
+          } @else if (sortedEntries().length === 0) {
+            <section hlmEmpty>
+              <div hlmEmptyHeader>
+                <h3 hlmEmptyTitle>Esta pasta está vazia</h3>
+              </div>
+            </section>
+          } @else {
+            <div hlmTableContainer>
+              <table hlmTable>
+                <thead hlmTHead>
+                  <tr hlmTr>
+                    <th hlmTh>Nome</th>
+                    <th hlmTh>Tipo</th>
+                    <th hlmTh>Tamanho</th>
+                  </tr>
+                </thead>
+                <tbody hlmTBody>
+                  @for (entry of sortedEntries(); track entry.path) {
+                    <tr hlmTr>
+                      <td hlmTd>
+                        <button
+                          hlmBtn
+                          variant="ghost"
+                          size="sm"
+                          (click)="openEntry(entry)"
+                        >
+                          {{ entry.name }}
+                        </button>
+                      </td>
+                      <td hlmTd>{{ entry.type === 'dir' ? 'Pasta' : 'Arquivo' }}</td>
+                      <td hlmTd>{{ entry.type === 'dir' ? '—' : formatSize(entry.size) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (selectedFile(); as file) {
+        <section hlmCard>
+          <div hlmCardHeader>
+            <div class="flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <h2 hlmCardTitle class="truncate">{{ file.path }}</h2>
+                <p hlmCardDescription>Conteúdo do arquivo</p>
+              </div>
+              <button hlmBtn type="button" variant="outline" size="sm" (click)="closeFile()">
+                Fechar
+              </button>
+            </div>
+          </div>
+          <div hlmCardContent>
+            @if (fileLoading()) {
+              <hlm-skeleton class="h-40 w-full" />
+            } @else if (fileError()) {
+              <div hlmAlert variant="destructive">
+                <h3 hlmAlertTitle>Não foi possível exibir o arquivo</h3>
+                <p hlmAlertDescription>{{ fileError() }}</p>
+              </div>
+            } @else {
+              <div hlmCodeBlock>
+                <div hlmCodeBlockHeader>
+                  <span hlmCodeBlockTitle>{{ file.name }}</span>
+                  <div hlmCodeBlockActions>
+                    <button
+                      hlmCodeBlockCopyButton
+                      [value]="fileContents()"
+                      copyText="Copiar arquivo"
+                      copiedText="Conteúdo copiado"
+                    ></button>
+                  </div>
+                </div>
+                <pre hlmCodeBlockContent [code]="fileContents()" wrap></pre>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+}

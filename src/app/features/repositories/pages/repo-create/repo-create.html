@@ -1,0 +1,86 @@
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
+  <header class="flex flex-col gap-2">
+    <h1 class="text-2xl font-semibold">Criar repositório</h1>
+    <p class="text-muted-foreground">
+      Crie um repositório para organizar e compartilhar seu código.
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <div hlmAlert variant="destructive" role="alert">
+      <h2 hlmAlertTitle>Não foi possível criar o repositório</h2>
+      <p hlmAlertDescription>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (createdRepository(); as repository) {
+    <div hlmAlert>
+      <h2 hlmAlertTitle>Repositório criado</h2>
+      <p hlmAlertDescription>
+        <a
+          [href]="repository.html_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium underline underline-offset-4"
+        >
+          {{ repository.full_name }}
+        </a>
+      </p>
+    </div>
+  }
+
+  <section hlmCard>
+    <div hlmCardHeader>
+      <h2 hlmCardTitle>Informações básicas</h2>
+      <p hlmCardDescription>Escolha um nome e defina a visibilidade do repositório.</p>
+    </div>
+
+    <form (submit)="onSubmit(); $event.preventDefault()" class="flex flex-col gap-6">
+      <div hlmCardContent class="flex flex-col gap-6">
+        <div hlmField>
+          <label hlmFieldLabel for="repository-name">Nome do repositório</label>
+          <input
+            hlmInput
+            id="repository-name"
+            autocomplete="off"
+            [formField]="repositoryForm.name"
+          />
+          <p hlmFieldDescription>O nome é obrigatório e será usado no endereço do repositório.</p>
+          @if (repositoryForm.name().touched() && repositoryForm.name().errors().length > 0) {
+            @for (error of repositoryForm.name().errors(); track error.kind) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="repository-description">Descrição (opcional)</label>
+          <textarea
+            hlmTextarea
+            id="repository-description"
+            rows="3"
+            [formField]="repositoryForm.description"
+          ></textarea>
+        </div>
+
+        <div hlmField orientation="horizontal">
+          <hlm-checkbox
+            inputId="repository-private"
+            [checked]="repositoryModel().private"
+            (checkedChange)="setPrivate($event)"
+          />
+          <div class="flex flex-col gap-1">
+            <label hlmFieldLabel for="repository-private">Repositório privado</label>
+            <p hlmFieldDescription>Somente você e colaboradores autorizados poderão acessá-lo.</p>
+          </div>
+        </div>
+      </div>
+
+      <div hlmCardFooter class="justify-end">
+        <button hlmBtn type="submit" [disabled]="isCreating()">
+          {{ isCreating() ? 'Criando...' : 'Criar repositório' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

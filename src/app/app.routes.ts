@@ -17,6 +17,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'repo-list',
+    loadComponent: () =>
+      import('./features/repositories/pages/repo-list/repo-list').then(
+        (module) => module.RepoList,
+      ),
+  },
+  {
+    path: 'repositories/create',
+    loadComponent: () =>
+      import('./features/repositories/pages/repo-create/repo-create').then(
+        (module) => module.RepoCreate,
+      ),
+  },
+  {
     path: 'repositories/search',
     loadComponent: () =>
       import('./features/home/search/search-results').then(
@@ -28,6 +42,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/home/search/search-results').then(
         (module) => module.SearchResults,
+      ),
+  },
+  {
+    path: 'repositories/:owner/:repo',
+    loadComponent: () =>
+      import('./features/repositories/pages/repo-view/repo-view').then(
+        (module) => module.RepoView,
       ),
   },
   { path: '**', redirectTo: '' },

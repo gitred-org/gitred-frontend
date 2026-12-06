@@ -15,7 +15,13 @@ import {
 } from '@spartan-ng/helm/sidebar';
 import { SessionService } from '../../auth/session.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn  } from '@ng-icons/lucide';
+import {
+  lucideHome,
+  lucideMicroscope,
+  lucideLogOut,
+  lucideLogIn,
+  lucideBookMarked,
+} from '@ng-icons/lucide';
 
 @Component({
   imports: [
@@ -33,7 +39,9 @@ import { lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn  } from '@ng-ic
     HlmSidebarMenuItem,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn  })],
+  providers: [
+    provideIcons({ lucideHome, lucideMicroscope, lucideLogOut, lucideLogIn, lucideBookMarked }),
+  ],
   selector: 'app-navigation',
   templateUrl: './navigation.html',
   styleUrl: './navigation.css',

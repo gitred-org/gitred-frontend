@@ -47,6 +47,20 @@
                 <span>Teste de API</span>
               </a>
             </li>
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                routerLink="/repo-list"
+                routerLinkActive
+                #repositoriesLink="routerLinkActive"
+                [isActive]="repositoriesLink.isActive"
+                ariaCurrentWhenActive="page"
+                closeMobileSidebarOnClick
+              >
+                <ng-icon name="lucideBookMarked" />
+                <span>Repositórios</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

@@ -8,7 +8,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 @Component({
   imports: [HlmButtonImports, HlmButtonGroupImports, HlmFieldImports, HlmInputImports],
   selector: 'app-search',
-  styleUrl: './search.css',
   templateUrl: './search.html',
 })
 export class Search {

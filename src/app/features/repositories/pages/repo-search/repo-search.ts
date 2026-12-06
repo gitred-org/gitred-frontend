@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -9,9 +9,21 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { RepositorySearchResponse } from '../../../../core/services/repositories/repositories.interface';
 import { RepositoriesService } from '../../../../core/services/repositories/repositories.service';
+import { provideIcons, NgIcon } from '@ng-icons/core';
+import { lucideStar, lucideGitFork, lucideCalendarDays } from '@ng-icons/lucide';
 
 @Component({
-  imports: [DatePipe, HlmAvatarImports, HlmCardImports, HlmEmptyImports, HlmSkeletonImports],
+  imports: [
+    DatePipe,
+    RouterLink,
+    HlmAvatarImports,
+    HlmCardImports,
+    HlmEmptyImports,
+    HlmSkeletonImports,
+    NgIcon,
+   
+  ],
+  providers: [provideIcons({ lucideStar, lucideGitFork, lucideCalendarDays })],
   selector: 'app-repo-search',
   styleUrl: './repo-search.css',
   templateUrl: './repo-search.html',
