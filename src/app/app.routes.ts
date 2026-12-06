@@ -1,16 +1,23 @@
+
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./core/auth/login/login').then((module) => module.Login),
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./core/auth/login/login').then((module) => module.Login),
   },
   {
     path: 'test-api',
-    loadComponent: () => import('./testing/test-api/test-api').then((module) => module.TestApi),
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./testing/test-api/test-api').then((module) => module.TestApi),
   },
   {
     path: 'search',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/search/search-results').then(
         (module) => module.SearchResults,
@@ -18,6 +25,7 @@ export const routes: Routes = [
   },
   {
     path: 'repo-list',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/repositories/pages/repo-list/repo-list').then(
         (module) => module.RepoList,
@@ -25,6 +33,7 @@ export const routes: Routes = [
   },
   {
     path: 'repositories/create',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/repositories/pages/repo-create/repo-create').then(
         (module) => module.RepoCreate,
@@ -32,6 +41,7 @@ export const routes: Routes = [
   },
   {
     path: 'repositories/search',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/search/search-results').then(
         (module) => module.SearchResults,
@@ -39,6 +49,7 @@ export const routes: Routes = [
   },
   {
     path: 'users/search',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/home/search/search-results').then(
         (module) => module.SearchResults,
@@ -46,6 +57,7 @@ export const routes: Routes = [
   },
   {
     path: 'repositories/:owner/:repo',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/repositories/pages/repo-view/repo-view').then(
         (module) => module.RepoView,
