@@ -91,4 +91,8 @@ export class RepoCreate {
 
     return 'Não foi possível criar o repositório. Tente novamente.';
   }
+
+  private formatHtmlUrl(html_url: string): string {
+    return html_url.replace("http://localhost:3000/", "http://localhost:4200/repositories/")
+  }
 }

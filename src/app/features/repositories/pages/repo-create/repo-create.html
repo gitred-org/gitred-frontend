@@ -18,7 +18,7 @@
       <h2 hlmAlertTitle>Repositório criado</h2>
       <p hlmAlertDescription>
         <a
-          [href]="repository.html_url"
+          [href]=formatHtmlUrl(repository.html_url)
           target="_blank"
           rel="noopener noreferrer"
           class="font-medium underline underline-offset-4"
