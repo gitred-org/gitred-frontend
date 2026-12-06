@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -19,6 +19,7 @@ import { RepositoriesService } from '../../../../core/services/repositories/repo
 
 @Component({
   imports: [
+    RouterLink,
     HlmAlertImports,
     HlmButtonImports,
     HlmBreadcrumbImports,

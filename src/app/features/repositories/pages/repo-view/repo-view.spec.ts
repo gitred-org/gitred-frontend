@@ -1,4 +1,4 @@
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { RepositoryDetails } from '../../../../core/services/repositories/repositories.interface';
@@ -28,6 +28,7 @@ describe('RepoView', () => {
     await TestBed.configureTestingModule({
       imports: [RepoView],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ owner: 'ana', repo: 'demo' })) },
@@ -56,5 +57,6 @@ describe('RepoView', () => {
   it('shows the quick-start guide for an empty repository', () => {
     expect(fixture.nativeElement.textContent).toContain('Guia rápido');
     expect(fixture.nativeElement.textContent).toContain('git remote add origin');
+    expect(fixture.nativeElement.querySelector('a[href="/users/ana"]')).not.toBeNull();
   });
 });
