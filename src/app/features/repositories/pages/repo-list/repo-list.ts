@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
@@ -9,7 +9,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { finalize, forkJoin, of } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { RepositorySummary } from '../../../../core/services/repositories/repositories.interface';
 import { RepositoriesService } from '../../../../core/services/repositories/repositories.service';
 
@@ -33,76 +33,74 @@ export class RepoList {
   private readonly repositoriesService = inject(RepositoriesService);
   private readonly pageSize = 50;
 
+  protected readonly userRepositories = signal<RepositorySummary[]>([]);
   protected readonly publicRepositories = signal<RepositorySummary[]>([]);
-  protected readonly privateRepositories = signal<RepositorySummary[]>([]);
   protected readonly loading = signal(true);
-  protected readonly loadingMore = signal(false);
+  protected readonly loadingMoreUser = signal(false);
+  protected readonly loadingMorePublic = signal(false);
   protected readonly errorMessage = signal('');
-  protected readonly loadMoreError = signal('');
+  protected readonly userLoadMoreError = signal('');
+  protected readonly publicLoadMoreError = signal('');
   protected readonly hasMorePublic = signal(false);
-  protected readonly hasMorePrivate = signal(false);
+  protected readonly hasMoreUser = signal(false);
   protected readonly publicPage = signal(1);
-  protected readonly privatePage = signal(1);
-  protected readonly hasMore = computed(() => this.hasMorePublic() || this.hasMorePrivate());
-  protected readonly repositories = computed(() => {
-    const repositories = new Map<string, RepositorySummary>();
-
-    for (const repository of this.publicRepositories()) {
-      repositories.set(repository.full_name.toLowerCase(), repository);
-    }
-    for (const repository of this.privateRepositories()) {
-      repositories.set(repository.full_name.toLowerCase(), repository);
-    }
-
-    return [...repositories.values()].sort((left, right) =>
-      left.full_name.localeCompare(right.full_name),
-    );
-  });
+  protected readonly userPage = signal(1);
 
   constructor() {
     this.loadInitialRepositories();
   }
 
-  protected loadMore(): void {
-    if (this.loadingMore() || !this.hasMore()) return;
+  protected loadMoreUser(): void {
+    if (this.loadingMoreUser() || !this.hasMoreUser()) return;
 
-    this.loadingMore.set(true);
-    this.loadMoreError.set('');
+    const nextPage = this.userPage() + 1;
+    this.loadingMoreUser.set(true);
+    this.userLoadMoreError.set('');
 
-    const nextPublicPage = this.publicPage() + 1;
-    const nextPrivatePage = this.privatePage() + 1;
-    const publicRequest = this.hasMorePublic()
-      ? this.repositoriesService.repositorieListPublic(nextPublicPage)
-      : of({ data: [] });
-    const privateRequest = this.hasMorePrivate()
-      ? this.repositoriesService.repositorieListUser(nextPrivatePage)
-      : of([]);
-
-    forkJoin({ publicResult: publicRequest, privateResult: privateRequest })
+    this.repositoriesService
+      .repositorieListUser(nextPage)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.loadingMore.set(false)),
+        finalize(() => this.loadingMoreUser.set(false)),
       )
       .subscribe({
-        next: ({ publicResult, privateResult }) => {
-          if (this.hasMorePublic()) {
-            this.publicPage.set(nextPublicPage);
-            this.publicRepositories.update((repositories) =>
-              this.mergeRepositories(repositories, publicResult.data.filter((repo) => !repo.private)),
-            );
-            this.hasMorePublic.set(publicResult.data.length === this.pageSize);
-          }
-
-          if (this.hasMorePrivate()) {
-            this.privatePage.set(nextPrivatePage);
-            this.privateRepositories.update((repositories) =>
-              this.mergeRepositories(repositories, privateResult.filter((repo) => repo.private)),
-            );
-            this.hasMorePrivate.set(privateResult.length === this.pageSize);
-          }
+        next: (repositories) => {
+          this.userPage.set(nextPage);
+          this.userRepositories.update((current) =>
+            this.mergeRepositories(current, repositories),
+          );
+          this.hasMoreUser.set(repositories.length === this.pageSize);
         },
         error: (error: unknown) => {
-          this.loadMoreError.set(this.getErrorMessage(error));
+          this.userLoadMoreError.set(this.getErrorMessage(error));
+        },
+      });
+  }
+
+  protected loadMorePublic(): void {
+    if (this.loadingMorePublic() || !this.hasMorePublic()) return;
+
+    const nextPage = this.publicPage() + 1;
+    this.loadingMorePublic.set(true);
+    this.publicLoadMoreError.set('');
+
+    this.repositoriesService
+      .repositorieListPublic(nextPage)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loadingMorePublic.set(false)),
+      )
+      .subscribe({
+        next: (response) => {
+          const repositories = response.data.filter((repository) => !repository.private);
+          this.publicPage.set(nextPage);
+          this.publicRepositories.update((current) =>
+            this.mergeRepositories(current, repositories),
+          );
+          this.hasMorePublic.set(response.data.length === this.pageSize);
+        },
+        error: (error: unknown) => {
+          this.publicLoadMoreError.set(this.getErrorMessage(error));
         },
       });
   }
@@ -110,18 +108,18 @@ export class RepoList {
   private loadInitialRepositories(): void {
     forkJoin({
       publicResult: this.repositoriesService.repositorieListPublic(1),
-      privateResult: this.repositoriesService.repositorieListUser(1),
+      userResult: this.repositoriesService.repositorieListUser(1),
     })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
-        next: ({ publicResult, privateResult }) => {
+        next: ({ publicResult, userResult }) => {
           this.publicRepositories.set(publicResult.data.filter((repo) => !repo.private));
-          this.privateRepositories.set(privateResult.filter((repo) => repo.private));
+          this.userRepositories.set(userResult);
           this.hasMorePublic.set(publicResult.data.length === this.pageSize);
-          this.hasMorePrivate.set(privateResult.length === this.pageSize);
+          this.hasMoreUser.set(userResult.length === this.pageSize);
         },
         error: (error: unknown) => {
           this.errorMessage.set(this.getErrorMessage(error));

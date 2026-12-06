@@ -11,100 +11,204 @@
     <p hlmAlertDescription>{{ errorMessage() }}</p>
   </div>
 } @else {
-  <section class="flex flex-col gap-4">
+  <div class="flex flex-col gap-8">
     <header class="flex flex-col gap-1">
       <h1 class="text-2xl font-semibold">Repositórios</h1>
       <p class="text-sm text-muted-foreground">
-        Repositórios públicos do Forgejo e seus repositórios privados.
+        Gerencie seus projetos e descubra repositórios públicos do Forgejo.
       </p>
     </header>
 
-    @if (repositories().length === 0) {
-      <section hlmEmpty>
-        <div hlmEmptyHeader>
-          <h2 hlmEmptyTitle>Nenhum repositório encontrado</h2>
-          <p hlmEmptyDescription>
-            Não há repositórios públicos ou privados disponíveis para sua conta.
-          </p>
-        </div>
-      </section>
-    } @else {
-      <p class="text-sm text-muted-foreground">
-        {{ repositories().length }} repositórios carregados
-      </p>
+    <section class="flex flex-col gap-4" aria-labelledby="my-repositories-heading">
+      <header class="flex flex-col gap-1">
+        <h2 id="my-repositories-heading" class="text-xl font-semibold">Meus repositórios</h2>
+        <p class="text-sm text-muted-foreground">
+          Repositórios públicos e privados da sua conta.
+        </p>
+      </header>
 
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        @for (repository of repositories(); track repository.id) {
-          <hlm-card size="sm" class="h-full">
-            <hlm-card-header>
-              <div class="flex min-w-0 items-start gap-3">
-                <hlm-avatar size="lg">
-                  <img
-                    hlmAvatarImage
-                    [src]="repository.owner.avatar_url"
-                    [alt]="repository.owner.login"
-                  />
-                  <span hlmAvatarFallback>
-                    {{ repository.owner.login.slice(0, 2).toUpperCase() }}
-                  </span>
-                </hlm-avatar>
-                <div class="min-w-0 flex-1">
-                  <a
-                    class="hover:underline"
-                    [routerLink]="['/repositories', repository.owner.login, repository.name]"
-                  >
-                    <h2 hlmCardTitle class="truncate">{{ repository.name }}</h2>
-                  </a>
-                  <p hlmCardDescription class="truncate">
+      @if (userRepositories().length === 0) {
+        <section hlmEmpty>
+          <div hlmEmptyHeader>
+            <h3 hlmEmptyTitle>Nenhum repositório na sua conta</h3>
+            <p hlmEmptyDescription>
+              Os repositórios que você criar ou possuir aparecerão aqui.
+            </p>
+          </div>
+        </section>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (repository of userRepositories(); track repository.id) {
+            <hlm-card size="sm" class="h-full">
+              <hlm-card-header>
+                <div class="flex min-w-0 items-start gap-3">
+                  <hlm-avatar size="lg">
+                    <img
+                      hlmAvatarImage
+                      [src]="repository.owner.avatar_url"
+                      [alt]="repository.owner.login"
+                    />
+                    <span hlmAvatarFallback>
+                      {{ repository.owner.login.slice(0, 2).toUpperCase() }}
+                    </span>
+                  </hlm-avatar>
+                  <div class="min-w-0 flex-1">
                     <a
                       class="hover:underline"
-                      [routerLink]="['/users', repository.owner.login]"
+                      [routerLink]="['/repositories', repository.owner.login, repository.name]"
                     >
-                      @{{ repository.owner.login }}
+                      <h3 hlmCardTitle class="truncate">{{ repository.name }}</h3>
                     </a>
-                  </p>
+                    <p hlmCardDescription class="truncate">
+                      <a
+                        class="hover:underline"
+                        [routerLink]="['/users', repository.owner.login]"
+                      >
+                        @{{ repository.owner.login }}
+                      </a>
+                    </p>
+                  </div>
+                  <span class="shrink-0 text-xs text-muted-foreground">
+                    {{ repository.private ? 'Privado' : 'Público' }}
+                  </span>
                 </div>
-                <span class="shrink-0 text-xs text-muted-foreground">
-                  {{ repository.private ? 'Privado' : 'Público' }}
-                </span>
-              </div>
-            </hlm-card-header>
+              </hlm-card-header>
 
-            <div hlmCardContent class="flex flex-1 flex-col gap-3">
-              <p class="line-clamp-3 text-sm text-muted-foreground">
-                {{ repository.description || 'Sem descrição informada.' }}
-              </p>
-              @if (repository.topics.length > 0) {
-                <p class="text-xs text-muted-foreground">
-                  Tópicos: {{ repository.topics.join(', ') }}
+              <div hlmCardContent class="flex flex-1 flex-col gap-3">
+                <p class="line-clamp-3 text-sm text-muted-foreground">
+                  {{ repository.description || 'Sem descrição informada.' }}
                 </p>
-              }
-            </div>
+              </div>
 
-            <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span>{{ repository.language || 'Linguagem não informada' }}</span>
-              <span>Estrelas: {{ repository.stars_count }}</span>
-              <span>Forks: {{ repository.forks_count }}</span>
-              <span>Atualizado: {{ repository.updated_at | date: 'dd/MM/yyyy' }}</span>
-            </div>
-          </hlm-card>
-        }
-      </div>
-    }
+              <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span>{{ repository.language || 'Linguagem não informada' }}</span>
+                <span>Estrelas: {{ repository.stars_count }}</span>
+                <span>Forks: {{ repository.forks_count }}</span>
+                <span>Atualizado: {{ repository.updated_at | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </hlm-card>
+          }
+        </div>
+      }
 
-    @if (loadMoreError()) {
-      <div hlmAlert variant="destructive">
-        <h2 hlmAlertTitle>Não foi possível carregar mais repositórios</h2>
-        <p hlmAlertDescription>{{ loadMoreError() }}</p>
-      </div>
-    }
+      @if (userLoadMoreError()) {
+        <div hlmAlert variant="destructive">
+          <h3 hlmAlertTitle>Não foi possível carregar mais repositórios da sua conta</h3>
+          <p hlmAlertDescription>{{ userLoadMoreError() }}</p>
+        </div>
+      }
 
-    @if (hasMore()) {
-      <div class="flex justify-center">
-        <button hlmBtn variant="outline" [disabled]="loadingMore()" (click)="loadMore()">
-          {{ loadingMore() ? 'Carregando...' : 'Carregar mais repositórios' }}
-        </button>
-      </div>
-    }
-  </section>
+      @if (hasMoreUser()) {
+        <div class="flex justify-center">
+          <button
+            hlmBtn
+            variant="outline"
+            [disabled]="loadingMoreUser()"
+            (click)="loadMoreUser()"
+          >
+            {{ loadingMoreUser() ? 'Carregando...' : 'Carregar mais repositórios da minha conta' }}
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="public-repositories-heading">
+      <header class="flex flex-col gap-1">
+        <h2 id="public-repositories-heading" class="text-xl font-semibold">
+          Repositórios públicos
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          Todos os repositórios públicos disponíveis no Forgejo.
+        </p>
+      </header>
+
+      @if (publicRepositories().length === 0) {
+        <section hlmEmpty>
+          <div hlmEmptyHeader>
+            <h3 hlmEmptyTitle>Nenhum repositório público encontrado</h3>
+            <p hlmEmptyDescription>Não há repositórios públicos disponíveis no momento.</p>
+          </div>
+        </section>
+      } @else {
+        <p class="text-sm text-muted-foreground">
+          {{ publicRepositories().length }} repositórios públicos carregados
+        </p>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (repository of publicRepositories(); track repository.id) {
+            <hlm-card size="sm" class="h-full">
+              <hlm-card-header>
+                <div class="flex min-w-0 items-start gap-3">
+                  <hlm-avatar size="lg">
+                    <img
+                      hlmAvatarImage
+                      [src]="repository.owner.avatar_url"
+                      [alt]="repository.owner.login"
+                    />
+                    <span hlmAvatarFallback>
+                      {{ repository.owner.login.slice(0, 2).toUpperCase() }}
+                    </span>
+                  </hlm-avatar>
+                  <div class="min-w-0 flex-1">
+                    <a
+                      class="hover:underline"
+                      [routerLink]="['/repositories', repository.owner.login, repository.name]"
+                    >
+                      <h3 hlmCardTitle class="truncate">{{ repository.name }}</h3>
+                    </a>
+                    <p hlmCardDescription class="truncate">
+                      <a
+                        class="hover:underline"
+                        [routerLink]="['/users', repository.owner.login]"
+                      >
+                        @{{ repository.owner.login }}
+                      </a>
+                    </p>
+                  </div>
+                </div>
+              </hlm-card-header>
+
+              <div hlmCardContent class="flex flex-1 flex-col gap-3">
+                <p class="line-clamp-3 text-sm text-muted-foreground">
+                  {{ repository.description || 'Sem descrição informada.' }}
+                </p>
+                @if (repository.topics.length > 0) {
+                  <p class="text-xs text-muted-foreground">
+                    Tópicos: {{ repository.topics.join(', ') }}
+                  </p>
+                }
+              </div>
+
+              <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span>{{ repository.language || 'Linguagem não informada' }}</span>
+                <span>Estrelas: {{ repository.stars_count }}</span>
+                <span>Forks: {{ repository.forks_count }}</span>
+                <span>Atualizado: {{ repository.updated_at | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </hlm-card>
+          }
+        </div>
+      }
+
+      @if (publicLoadMoreError()) {
+        <div hlmAlert variant="destructive">
+          <h3 hlmAlertTitle>Não foi possível carregar mais repositórios públicos</h3>
+          <p hlmAlertDescription>{{ publicLoadMoreError() }}</p>
+        </div>
+      }
+
+      @if (hasMorePublic()) {
+        <div class="flex justify-center">
+          <button
+            hlmBtn
+            variant="outline"
+            [disabled]="loadingMorePublic()"
+            (click)="loadMorePublic()"
+          >
+            {{ loadingMorePublic() ? 'Carregando...' : 'Carregar mais repositórios públicos' }}
+          </button>
+        </div>
+      }
+    </section>
+  </div>
 }

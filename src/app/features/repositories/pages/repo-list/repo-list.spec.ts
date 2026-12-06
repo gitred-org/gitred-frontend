@@ -57,10 +57,16 @@ describe('RepoList', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows public repositories and the authenticated user’s private repositories', () => {
-    expect(fixture.nativeElement.textContent).toContain('forgejo/public-repo');
-    expect(fixture.nativeElement.textContent).toContain('ana/private-repo');
-    expect(fixture.nativeElement.textContent).toContain('Privado');
-    expect(fixture.nativeElement.querySelector('a[href="/users/forgejo"]')).not.toBeNull();
+  it('separates the authenticated user’s repositories from the site-wide public list', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const userSection = host.querySelector('[aria-labelledby="my-repositories-heading"]');
+    const publicSection = host.querySelector('[aria-labelledby="public-repositories-heading"]');
+
+    expect(userSection?.textContent).toContain('public-repo');
+    expect(userSection?.textContent).toContain('private-repo');
+    expect(userSection?.textContent).toContain('Privado');
+    expect(publicSection?.textContent).toContain('public-repo');
+    expect(publicSection?.textContent).not.toContain('private-repo');
+    expect(publicSection?.querySelector('a[href="/users/forgejo"]')).not.toBeNull();
   });
 });
