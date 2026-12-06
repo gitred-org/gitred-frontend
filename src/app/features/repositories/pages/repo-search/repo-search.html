@@ -1,3 +1,4 @@
+<!-- Sem termo na URL, orienta a pessoa a iniciar uma busca. -->
 @if (!hasSearched()) {
   <section hlmEmpty>
     <div hlmEmptyHeader>
@@ -6,6 +7,7 @@
     </div>
   </section>
 } @else {
+  <!-- Seção de resultados de repositórios para o termo atual. -->
   <section class="flex flex-col gap-4">
     <header class="flex flex-col gap-1">
       <h2 class="text-lg font-semibold">Repositórios</h2>
@@ -13,6 +15,7 @@
     </header>
 
     @if (loading()) {
+      <!-- Skeletons representam cartões enquanto a busca está pendente. -->
       <div
         class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         role="status"
@@ -24,8 +27,10 @@
         <hlm-skeleton class="h-48 w-full" />
       </div>
     } @else if (errorMessage(); as error) {
+      <!-- O alias error guarda a mensagem extraída pelo componente. -->
       <p class="text-sm text-destructive" role="alert">{{ error }}</p>
     } @else if (repositories().length === 0) {
+      <!-- Busca concluída sem resultados. -->
       <section hlmEmpty>
         <div hlmEmptyHeader>
           <h3 hlmEmptyTitle>Nenhum repositório encontrado</h3>
@@ -36,6 +41,7 @@
       </section>
     } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <!-- track repository.id dá uma identidade estável a cada cartão renderizado. -->
         @for (repository of repositories(); track repository.id) {
           <hlm-card size="sm" class="h-full">
             <hlm-card-header>

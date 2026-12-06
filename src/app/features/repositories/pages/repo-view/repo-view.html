@@ -1,16 +1,21 @@
 <!-- eslint-disable @angular-eslint/template/elements-content -->
+<!-- A página separa os estados de carregamento, erro e detalhes carregados. -->
 @if (loading()) {
+  <!-- Skeletons reservam espaço enquanto os metadados e branches são solicitados. -->
   <section class="flex flex-col gap-4" role="status" aria-label="Carregando repositório">
     <hlm-skeleton class="h-10 w-full" />
     <hlm-skeleton class="h-48 w-full" />
   </section>
 } @else if (errorMessage()) {
+  <!-- Falha ao obter detalhes ou conteúdo inicial do repositório. -->
   <div hlmAlert variant="destructive">
     <h1 hlmAlertTitle>Não foi possível abrir o repositório</h1>
     <p hlmAlertDescription>{{ errorMessage() }}</p>
   </div>
 } @else if (repository(); as repository) {
+  <!-- O alias repository fornece o objeto carregado ao restante do template. -->
   <div class="flex flex-col gap-6">
+    <!-- Identificação e descrição do projeto, com link para o perfil do proprietário. -->
     <header class="flex flex-col gap-2">
       <p class="text-sm text-muted-foreground">
         <a
@@ -29,6 +34,7 @@
     </header>
 
     @if (repository.empty) {
+      <!-- Orientações para inicializar um repositório que ainda não tem conteúdo. -->
       <section hlmEmpty>
         <div hlmEmptyHeader>
           <h2 hlmEmptyTitle>Guia rápido</h2>
@@ -55,6 +61,7 @@
               <div hlmCodeBlockHeader>
                 <span hlmCodeBlockTitle>bash</span>
                 <div hlmCodeBlockActions>
+                  <!-- Botão copia o comando calculado no componente para a área de transferência. -->
                   <button
                     hlmCodeBlockCopyButton
                     [value]="cloneCommand()"
@@ -75,6 +82,7 @@
               <div hlmCodeBlockHeader>
                 <span hlmCodeBlockTitle>bash</span>
                 <div hlmCodeBlockActions>
+                  <!-- Copia os comandos para criar o primeiro commit local e publicá-lo. -->
                   <button
                     hlmCodeBlockCopyButton
                     [value]="initializeCommands()"
@@ -95,6 +103,7 @@
               <div hlmCodeBlockHeader>
                 <span hlmCodeBlockTitle>bash</span>
                 <div hlmCodeBlockActions>
+                  <!-- Copia os comandos para enviar um projeto local já existente. -->
                   <button
                     hlmCodeBlockCopyButton
                     [value]="pushCommands()"
@@ -109,6 +118,7 @@
         </div>
       </section>
     } @else {
+      <!-- Repositório com conteúdo: oferece clone e navegação pelos arquivos. -->
       <section hlmCard>
         <div hlmCardHeader>
           <h2 hlmCardTitle>Clonar</h2>
@@ -119,6 +129,7 @@
             <div hlmCodeBlockHeader>
               <span hlmCodeBlockTitle>bash</span>
               <div hlmCodeBlockActions>
+                <!-- O comando usa a URL clone devolvida pelos detalhes do repositório. -->
                 <button
                   hlmCodeBlockCopyButton
                   [value]="cloneCommand()"
@@ -135,6 +146,7 @@
       <section hlmCard>
         <div hlmCardHeader>
           <h2 hlmCardTitle>Arquivos</h2>
+          <!-- valueChange atualiza a branch e solicita a listagem de sua raiz. -->
           <label class="flex flex-col gap-2 text-sm">
             <span>Branch</span>
             <hlm-native-select
@@ -150,11 +162,13 @@
         </div>
         <div hlmCardContent class="flex flex-col gap-4">
           @if (currentPath()) {
+            <!-- O breadcrumb representa cada segmento do caminho relativo atual. -->
             <nav hlmBreadcrumb aria-label="Caminho dos arquivos">
               <ol hlmBreadcrumbList>
                 <li hlmBreadcrumbItem>
                   <button hlmBtn variant="ghost" size="sm" (click)="navigateTo('')">Raiz</button>
                 </li>
+                <!-- $index identifica o segmento; $last distingue o item final não clicável. -->
                 @for (segment of pathSegments(); track $index; let last = $last) {
                   <li hlmBreadcrumbSeparator></li>
                   <li hlmBreadcrumbItem>
@@ -176,6 +190,7 @@
             </nav>
           }
 
+          <!-- Erro, carregamento, pasta vazia ou tabela são estados mutuamente exclusivos. -->
           @if (directoryError()) {
             <div hlmAlert variant="destructive">
               <h3 hlmAlertTitle>Não foi possível carregar esta pasta</h3>
@@ -204,6 +219,7 @@
                   </tr>
                 </thead>
                 <tbody hlmTBody>
+                  <!-- track path mantém a identidade de cada item ao trocar de pasta. -->
                   @for (entry of sortedEntries(); track entry.path) {
                     <tr hlmTr>
                       <td hlmTd>
@@ -228,6 +244,7 @@
       </section>
 
       @if (selectedFile(); as file) {
+        <!-- Visualizador aparece somente depois que a pessoa seleciona um arquivo. -->
         <section hlmCard>
           <div hlmCardHeader>
             <div class="flex items-center justify-between gap-4">
@@ -242,6 +259,7 @@
           </div>
           <div hlmCardContent>
             @if (fileLoading()) {
+              <!-- O estado de leitura do arquivo não bloqueia a navegação de diretórios. -->
               <hlm-skeleton class="h-40 w-full" />
             } @else if (fileError()) {
               <div hlmAlert variant="destructive">
@@ -253,6 +271,7 @@
                 <div hlmCodeBlockHeader>
                   <span hlmCodeBlockTitle>{{ file.name }}</span>
                   <div hlmCodeBlockActions>
+                    <!-- Permite copiar o texto integral carregado para a interface. -->
                     <button
                       hlmCodeBlockCopyButton
                       [value]="fileContents()"

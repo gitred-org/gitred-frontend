@@ -1,3 +1,4 @@
+<!-- Estado inicial: orienta a pessoa antes de informar um termo de busca. -->
 @if (!hasSearched()) {
 <section hlmEmpty class="min-h-[50svh]">
   <div hlmEmptyHeader>
@@ -6,6 +7,7 @@
   </div>
 </section>
 } @else {
+<!-- Resultados da busca, com estados de carregamento, erro, vazio e sucesso. -->
 <section class="flex flex-col gap-6">
   <header class="flex flex-col gap-1">
     <h1 class="text-xl font-semibold">Usuários</h1>
@@ -13,6 +15,7 @@
   </header>
 
   @if (loading()) {
+  <!-- Esqueletos reservam espaço enquanto a chamada HTTP está pendente. -->
   <div
     class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
     role="status"
@@ -24,8 +27,10 @@
     <hlm-skeleton class="h-48 w-full" />
   </div>
   } @else if (errorMessage(); as error) {
+  <!-- Alias error disponibiliza o valor do signal neste bloco. -->
   <p class="text-sm text-destructive" role="alert">{{ error }}</p>
   } @else if (users().length === 0) {
+  <!-- Estado vazio é distinto de carregamento e de falha. -->
   <section hlmEmpty>
     <div hlmEmptyHeader>
       <h2 hlmEmptyTitle>Nenhum usuário encontrado</h2>
@@ -34,6 +39,7 @@
   </section>
   } @else {
   <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <!-- A chave id ajuda Angular a manter cada cartão associado ao mesmo usuário. -->
     @for (user of users(); track user.id) {
     <hlm-card size="sm" class="h-full">
       <hlm-card-header>

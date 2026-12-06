@@ -1,10 +1,12 @@
 
+/* Faz o componente preencher a janela e define a família tipográfica da tela. */
 :host {
   display: block;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Organiza a tela verticalmente e fornece o fundo escuro da página de entrada. */
 .login-page {
   min-height: 100vh;
   display: flex;
@@ -19,6 +21,7 @@
   color: #fff;
 }
 
+/* Mancha de cor decorativa; pointer-events impede que ela capture interações. */
 .background-decoration {
   position: absolute;
   width: 480px;
@@ -32,6 +35,7 @@
   pointer-events: none;
 }
 
+/* Cartão central responsivo que contém as informações e o botão de login. */
 .login-card {
   width: 100%;
   max-width: 440px;
@@ -44,6 +48,7 @@
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
 }
 
+/* Alinhamento horizontal do símbolo e do nome do produto. */
 .brand {
   display: flex;
   align-items: center;
@@ -51,6 +56,7 @@
   margin-bottom: 58px;
 }
 
+/* Limita o tamanho da marca e preserva suas proporções dentro do espaço. */
 .brand-icon {
   width: 42px;
   height: 42px;
@@ -58,16 +64,19 @@
   display: block;
 }
 
+/* Tipografia do nome GitRed; o span destaca a parte final da marca. */
 .brand h1 {
   margin: 0;
   font-size: 27px;
   letter-spacing: -1.5px;
 }
 
+/* Cor de destaque para a parte "red" do nome. */
 .brand h1 span {
   color: #e34b58;
 }
 
+/* Pequeno texto de contexto acima do título principal. */
 .eyebrow {
   color: #e34b58;
   font-size: 11px;
@@ -75,6 +84,7 @@
   letter-spacing: 2px;
 }
 
+/* Hierarquia e espaçamento do título de boas-vindas. */
 .welcome h2 {
   font-size: 36px;
   line-height: 1.15;
@@ -82,6 +92,7 @@
   margin: 16px 0;
 }
 
+/* Texto explicativo com contraste secundário e espaçamento antes da ação. */
 .welcome p {
   color: #aaa2a8;
   font-size: 14px;
@@ -89,6 +100,7 @@
   margin-bottom: 34px;
 }
 
+/* Botão de início do OAuth e transições visuais para interação por mouse. */
 .login-button {
   width: 100%;
   padding: 16px 20px;
@@ -110,16 +122,19 @@
   transform: translateY(-2px);
 }
 
+/* Seta decorativa que acompanha o texto do botão. */
 .arrow {
   font-size: 21px;
 }
 
+/* Separador visual e texto que reforça o provedor de autenticação. */
 .divider {
   height: 1px;
   background: #393238;
   margin: 30px 0 20px;
 }
 
+/* Texto auxiliar centralizado no fim do cartão. */
 .footer-text {
   color: #898188;
   font-size: 12px;
@@ -127,6 +142,7 @@
   margin: 0;
 }
 
+/* Rodapé de marca ancorado na parte inferior em telas com espaço suficiente. */
 footer {
   position: absolute;
   bottom: 22px;
@@ -137,6 +153,7 @@ footer {
   letter-spacing: 1px;
 }
 
+/* Em telas estreitas, reduz paddings/título e reposiciona o rodapé no fluxo normal. */
 @media (max-width: 480px) {
   .login-card {
     padding: 36px 25px;

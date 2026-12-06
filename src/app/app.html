@@ -1,16 +1,21 @@
 
+<!-- O shell compartilhado só envolve páginas fora das rotas de entrada. -->
 @if (showLayout()) {
+  <!-- Wrapper do Spartan organiza a barra lateral e a área principal. -->
   <div hlmSidebarWrapper class="min-h-svh w-full bg-background">
     <app-navigation />
 
     <div class="flex min-h-svh min-w-0 flex-1 flex-col">
+      <!-- Cabeçalho e página ativa ficam na mesma coluna principal. -->
       <app-navbar />
 
       <main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
+        <!-- O Router insere aqui o componente correspondente à URL atual. -->
         <router-outlet />
       </main>
     </div>
   </div>
 } @else {
+  <!-- Login é exibido sem navegação lateral nem cabeçalho autenticado. -->
   <router-outlet />
 }

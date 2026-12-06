@@ -7,10 +7,16 @@ import { routes } from './app.routes';
 import { SessionService } from './auth/session.service';
 import { UsersService } from './core/services/users/users.service';
 
+// Esta spec ainda espera seletores de uma versão anterior do shell da aplicação.
+// Testes do componente raiz: dependências de sessão e usuário são substituídas por doubles.
 describe('App', () => {
+  // Signals permitem simular as mudanças do estado de autenticação durante o teste.
   let sessionActive: WritableSignal<boolean | null>;
+
+  // undefined mantém a confirmação pendente; string ou null representa sua resposta.
   let verifiedToken: string | null | undefined;
 
+  // Cada teste começa sem sessão resolvida e configura o TestBed com rotas e serviços falsos.
   beforeEach(async () => {
     sessionActive = signal<boolean | null>(null);
     verifiedToken = undefined;
@@ -50,11 +56,13 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  // Confirma que o componente raiz pode ser instanciado com seus providers.
   it('creates the application root', () => {
     const fixture = TestBed.createComponent(App);
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  // Caso legado: verifica seletores antigos de cabeçalho, navegação e rodapé.
   it('renders the shared navigation, route outlet, and footer', () => {
     verifiedToken = null;
     const fixture = TestBed.createComponent(App);
@@ -73,6 +81,7 @@ describe('App', () => {
     );
   });
 
+  // Caso legado: espera esconder o login e exibir o link do perfil numa sessão ativa.
   it('hides the login action when the session is active', () => {
     verifiedToken = 'active-session-token';
     const fixture = TestBed.createComponent(App);
@@ -83,6 +92,7 @@ describe('App', () => {
     expect(host.querySelector('app-side-navigation a[href="/users/ana"]')).not.toBeNull();
   });
 
+  // Caso legado: espera manter o link de login enquanto a verificação está pendente.
   it('keeps the login action available while the session is unresolved', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

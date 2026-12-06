@@ -1,13 +1,17 @@
 
+<!-- Tela independente do layout autenticado, com o conteúdo principal de entrada. -->
 <main class="login-page">
+  <!-- Elemento decorativo posicionado pelo CSS e ignorado por tecnologias assistivas. -->
   <div class="background-decoration"></div>
 
+  <!-- Cartão central que agrupa a marca, a mensagem e a ação de login. -->
   <section class="login-card">
     <div class="brand">
       <img src="favicon.ico" alt="Git Red" class="brand-icon">
       <h1>git<span>red</span></h1>
     </div>
 
+    <!-- Apresentação curta do produto exibida antes da autenticação. -->
     <div class="welcome">
       <span class="eyebrow">BEM-VINDO AO GIT RED</span>
 
@@ -19,6 +23,7 @@
       </p>
     </div>
 
+    <!-- Event binding chama o método login() quando a pessoa pressiona o botão. -->
     <button class="login-button" (click)="login()">
       <span>Entrar com Forgejo</span>
       <span class="arrow">→</span>
@@ -31,6 +36,7 @@
     </p>
   </section>
 
+  <!-- Rodapé da página com a identificação e a frase de marca do GitRed. -->
   <footer>
     <span>GIT RED</span>
     <span>Uma plataforma para desenvolver juntos.</span>

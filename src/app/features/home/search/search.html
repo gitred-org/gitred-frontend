@@ -1,5 +1,10 @@
+<!-- Campo e botão compartilham o mesmo valor de busca. -->
 <hlm-field>
   <hlm-button-group>
+    <!--
+      #searchInput cria uma referência local para ler o valor atual do campo.
+      O evento keydown.enter chama a busca quando a tecla Enter é pressionada.
+    -->
     <input
       #searchInput
       hlmInput
@@ -7,6 +12,7 @@
       placeholder="Buscar repositórios e usuários..."
       (keydown.enter)="search(searchInput.value)"
     />
+    <!-- O clique executa a mesma ação do Enter. -->
     <button hlmBtn type="button" variant="outline" (click)="search(searchInput.value)">
       Buscar
     </button>
