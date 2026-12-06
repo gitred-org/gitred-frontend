@@ -38,6 +38,13 @@ export class RepositoriesService {
     });
   }
 
+  repositorieListByUser(username: string, page: number, limit = this.repositoryPageSize) {
+    return this.http.get<RepositorySummary[]>(
+      `/api/users/${encodeURIComponent(username)}/repos`,
+      { params: { page, limit } },
+    );
+  }
+
   repositorieCreate(repository: RepositoryCreateRequest) {
     return this.http.post<RepositoryCreateResponse>('/api/repos', repository);
   }

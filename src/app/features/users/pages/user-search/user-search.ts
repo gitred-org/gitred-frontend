@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -10,7 +10,7 @@ import { UserSearchResponse } from '../../../../core/services/users/users.interf
 import { UsersService } from '../../../../core/services/users/users.service';
 
 @Component({
-  imports: [HlmAvatarImports, HlmCardImports, HlmEmptyImports, HlmSkeletonImports],
+  imports: [RouterLink, HlmAvatarImports, HlmCardImports, HlmEmptyImports, HlmSkeletonImports],
   selector: 'app-user-search',
   styleUrl: './user-search.css',
   templateUrl: './user-search.html',

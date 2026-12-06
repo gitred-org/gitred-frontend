@@ -1,0 +1,105 @@
+@if (loading()) {
+  <section class="grid gap-4 sm:grid-cols-2" role="status" aria-label="Carregando perfil">
+    <span class="sr-only">Carregando perfil...</span>
+    <hlm-skeleton class="h-48 w-full" />
+    <hlm-skeleton class="h-48 w-full" />
+  </section>
+} @else if (errorMessage()) {
+  <div hlmAlert variant="destructive">
+    <h1 hlmAlertTitle>Não foi possível carregar o perfil</h1>
+    <p hlmAlertDescription>{{ errorMessage() }}</p>
+  </div>
+} @else if (user(); as profile) {
+  <section class="flex flex-col gap-6">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-2xl font-semibold">Perfil do usuário</h1>
+      <p class="text-sm text-muted-foreground">Informações públicas do Forgejo.</p>
+    </header>
+
+    <section hlmCard>
+      <div hlmCardHeader>
+        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <hlm-avatar size="lg">
+            <img hlmAvatarImage [src]="profile.avatar_url" [alt]="profile.login" />
+            <span hlmAvatarFallback>
+              {{ profile.login.slice(0, 2).toUpperCase() }}
+            </span>
+          </hlm-avatar>
+          <div class="min-w-0">
+            <h2 hlmCardTitle>{{ profile.full_name || profile.login }}</h2>
+            <p hlmCardDescription>@{{ profile.login }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Dados do usuário">
+      <hlm-card size="sm">
+        <hlm-card-header>
+          <p hlmCardDescription>E-mail</p>
+          <p class="break-all text-sm font-medium">{{ profile.email || 'Não informado' }}</p>
+        </hlm-card-header>
+      </hlm-card>
+
+      <hlm-card size="sm">
+        <hlm-card-header>
+          <p hlmCardDescription>Membro desde</p>
+          <p class="text-sm font-medium">{{ profile.created | date: 'dd/MM/yyyy' }}</p>
+        </hlm-card-header>
+      </hlm-card>
+
+      <hlm-card size="sm">
+        <hlm-card-header>
+          <p hlmCardDescription>Seguidores</p>
+          <p class="text-2xl font-semibold">{{ profile.followers_count }}</p>
+        </hlm-card-header>
+      </hlm-card>
+
+      <hlm-card size="sm">
+        <hlm-card-header>
+          <p hlmCardDescription>Seguindo</p>
+          <p class="text-2xl font-semibold">{{ profile.following_count }}</p>
+        </hlm-card-header>
+      </hlm-card>
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="user-repositories-title">
+      <header class="flex flex-col gap-1">
+        <h2 id="user-repositories-title" class="text-xl font-semibold">Repositórios públicos</h2>
+        <p class="text-sm text-muted-foreground">Projetos públicos deste usuário no Forgejo.</p>
+      </header>
+
+      @if (repositoryError()) {
+        <div hlmAlert variant="destructive">
+          <h3 hlmAlertTitle>Não foi possível carregar os repositórios</h3>
+          <p hlmAlertDescription>{{ repositoryError() }}</p>
+        </div>
+      } @else if (repositories().length === 0) {
+        <section hlmEmpty>
+          <div hlmEmptyHeader>
+            <h3 hlmEmptyTitle>Nenhum repositório público</h3>
+            <p hlmEmptyDescription>Este usuário ainda não possui repositórios públicos.</p>
+          </div>
+        </section>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (repository of repositories(); track repository.id) {
+            <a
+              class="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              [routerLink]="['/repositories', repository.owner.login, repository.name]"
+            >
+              <hlm-card size="sm" class="h-full transition-colors hover:bg-accent/50">
+                <hlm-card-header>
+                  <h3 hlmCardTitle class="truncate">{{ repository.name }}</h3>
+                  <p hlmCardDescription class="line-clamp-2">
+                    {{ repository.description || 'Sem descrição informada.' }}
+                  </p>
+                </hlm-card-header>
+              </hlm-card>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  </section>
+}

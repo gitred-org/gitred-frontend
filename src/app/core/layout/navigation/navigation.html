@@ -76,6 +76,23 @@
 
     <ul hlmSidebarMenu>
       <li hlmSidebarMenuItem>
+                    @if (currentUsername(); as username) {
+              <li hlmSidebarMenuItem>
+                <a
+                  hlmSidebarMenuButton
+                  [routerLink]="['/users', username]"
+                  routerLinkActive
+                  #profileLink="routerLinkActive"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  [isActive]="profileLink.isActive"
+                  ariaCurrentWhenActive="page"
+                  closeMobileSidebarOnClick
+                >
+                  <ng-icon name="lucideUser" />
+                  <span>Meu perfil</span>
+                </a>
+              </li>
+            }
         @if (sessionActive() !== true) {
         <a hlmSidebarMenuButton href="/auth/login" closeMobileSidebarOnClick>
           <ng-icon name="lucideLogIn" />

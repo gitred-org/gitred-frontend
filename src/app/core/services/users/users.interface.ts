@@ -13,3 +13,15 @@ export interface UserSearchResponse {
     starred_repos_count: number;
   }[];
 }
+
+export interface UserProfileResponse {
+  id: number;
+  login: string;
+  full_name: string;
+  email: string;
+  avatar_url: string;
+  html_url: string;
+  created: string;
+  followers_count: number;
+  following_count: number;
+}

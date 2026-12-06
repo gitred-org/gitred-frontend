@@ -33,7 +33,7 @@
     </header>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      @for (shortcut of shortcuts; track shortcut.title) {
+      @for (shortcut of shortcuts(); track shortcut.title) {
         @if (shortcut.route) {
           <a
             class="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -57,5 +57,8 @@
         }
       }
     </div>
+    @if (profileError(); as error) {
+      <p class="text-sm text-destructive" role="alert">{{ error }}</p>
+    }
   </section>
 </section>

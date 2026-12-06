@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { RepositoriesService } from '../../../../core/services/repositories/repositories.service';
 import { RepoSearch } from './repo-search';
@@ -38,6 +38,7 @@ describe('RepoSearch', () => {
     await TestBed.configureTestingModule({
       imports: [RepoSearch],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { queryParamMap: of(convertToParamMap({ q: 'angular' })) },
@@ -58,5 +59,6 @@ describe('RepoSearch', () => {
   it('should show repository search results', () => {
     expect(fixture.nativeElement.textContent).toContain('frameworks/angular');
     expect(fixture.nativeElement.textContent).toContain('A web framework');
+    expect(fixture.nativeElement.querySelector('a[href="/users/frameworks"]')).not.toBeNull();
   });
 });

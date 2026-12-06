@@ -62,6 +62,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'users/:username',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/users/pages/user-profile/user-profile').then(
+        (module) => module.UserProfile,
+      ),
+  },
+  {
     path: 'repositories/:owner/:repo',
     canActivate: [authGuard],
     loadComponent: () =>

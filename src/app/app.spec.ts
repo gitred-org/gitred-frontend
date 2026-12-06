@@ -5,6 +5,7 @@ import { NEVER, of, tap } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { SessionService } from './auth/session.service';
+import { UsersService } from './core/services/users/users.service';
 
 describe('App', () => {
   let sessionActive: WritableSignal<boolean | null>;
@@ -26,6 +27,23 @@ describe('App', () => {
               verifiedToken === undefined
                 ? NEVER
                 : of(verifiedToken).pipe(tap((token) => sessionActive.set(token !== null))),
+          },
+        },
+        {
+          provide: UsersService,
+          useValue: {
+            userGetCurrent: () =>
+              of({
+                id: 1,
+                login: 'ana',
+                full_name: 'Ana',
+                email: 'ana@example.com',
+                avatar_url: '',
+                html_url: 'https://forgejo.example/ana',
+                created: '2024-01-15T00:00:00Z',
+                followers_count: 1,
+                following_count: 2,
+              }),
           },
         },
       ],
@@ -62,6 +80,7 @@ describe('App', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('a[href="/auth/login"]')).toBeNull();
+    expect(host.querySelector('app-side-navigation a[href="/users/ana"]')).not.toBeNull();
   });
 
   it('keeps the login action available while the session is unresolved', () => {

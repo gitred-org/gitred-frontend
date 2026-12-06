@@ -55,7 +55,14 @@
                   >
                     <h2 hlmCardTitle class="truncate">{{ repository.name }}</h2>
                   </a>
-                  <p hlmCardDescription class="truncate">{{ repository.full_name }}</p>
+                  <p hlmCardDescription class="truncate">
+                    <a
+                      class="hover:underline"
+                      [routerLink]="['/users', repository.owner.login]"
+                    >
+                      @{{ repository.owner.login }}
+                    </a>
+                  </p>
                 </div>
                 <span class="shrink-0 text-xs text-muted-foreground">
                   {{ repository.private ? 'Privado' : 'Público' }}

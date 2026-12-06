@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { UsersService } from '../../../../core/services/users/users.service';
 import { UserSearch } from './user-search';
@@ -33,6 +33,7 @@ describe('UserSearch', () => {
     await TestBed.configureTestingModule({
       imports: [UserSearch],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { queryParamMap: of(convertToParamMap({ q: 'octocat' })) },
@@ -53,5 +54,6 @@ describe('UserSearch', () => {
   it('should show user search results', () => {
     expect(fixture.nativeElement.textContent).toContain('@octocat');
     expect(fixture.nativeElement.textContent).toContain('Git hosting enthusiast');
+    expect(fixture.nativeElement.querySelector('a[href="/users/octocat"]')).not.toBeNull();
   });
 });

@@ -61,5 +61,6 @@ describe('RepoList', () => {
     expect(fixture.nativeElement.textContent).toContain('forgejo/public-repo');
     expect(fixture.nativeElement.textContent).toContain('ana/private-repo');
     expect(fixture.nativeElement.textContent).toContain('Privado');
+    expect(fixture.nativeElement.querySelector('a[href="/users/forgejo"]')).not.toBeNull();
   });
 });

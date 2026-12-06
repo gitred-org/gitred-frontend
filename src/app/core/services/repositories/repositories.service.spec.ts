@@ -66,4 +66,17 @@ describe('RepositoriesService', () => {
     expect(request.request.method).toBe('GET');
     request.flush([]);
   });
+
+  it('lists public repositories for a Forgejo user', () => {
+    service.repositorieListByUser('octo cat', 1, 6).subscribe();
+
+    const request = httpTestingController.expectOne(
+      (candidate) =>
+        candidate.url === '/api/users/octo%20cat/repos' &&
+        candidate.params.get('page') === '1' &&
+        candidate.params.get('limit') === '6',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+  });
 });
