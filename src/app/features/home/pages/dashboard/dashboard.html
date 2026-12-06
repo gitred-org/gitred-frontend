@@ -1,0 +1,61 @@
+<section class="flex flex-col gap-10">
+  <header
+    class="flex flex-col gap-6 rounded-2xl border border-border bg-card px-6 py-10 text-card-foreground sm:px-10 sm:py-12"
+  >
+    <div class="flex items-center gap-4">
+      <img src="images/logo.png" alt="Ícone do GitRed" class="size-14 rounded-xl" />
+      <div>
+        <p class="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          Bem-vindo ao
+        </p>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">GitRed</h1>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <p class="text-lg font-medium text-primary sm:text-xl">
+        Plataforma de hospedagem de código-fonte
+      </p>
+      <p class="max-w-2xl text-sm text-muted-foreground sm:text-base">
+        Seus projetos e ferramentas de desenvolvimento, reunidos em um só lugar.
+      </p>
+    </div>
+  </header>
+
+  <section class="flex flex-col gap-5" aria-labelledby="shortcuts-heading">
+    <header class="flex flex-col gap-1">
+      <h2 id="shortcuts-heading" class="text-2xl font-semibold tracking-tight">
+        Acesse rapidamente
+      </h2>
+      <p class="text-sm text-muted-foreground">
+        Escolha uma área para continuar ou descubra o que vem por aí.
+      </p>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @for (shortcut of shortcuts; track shortcut.title) {
+        @if (shortcut.route) {
+          <a
+            class="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            [routerLink]="shortcut.route"
+          >
+            <article hlmCard class="h-full transition-colors group-hover:bg-accent/50">
+              <div hlmCardHeader>
+                <div
+                  class="mb-2 flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                >
+                  <ng-icon [name]="shortcut.icon" class="text-xl" />
+                </div>
+                <h3 hlmCardTitle>{{ shortcut.title }}</h3>
+                <p hlmCardDescription>{{ shortcut.description }}</p>
+              </div>
+              <div hlmCardFooter>
+                <span class="text-sm font-medium text-primary">Acessar</span>
+              </div>
+            </article>
+          </a>
+        }
+      }
+    </div>
+  </section>
+</section>

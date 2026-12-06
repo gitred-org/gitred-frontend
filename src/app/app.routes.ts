@@ -10,6 +10,12 @@ export const routes: Routes = [
       import('./core/auth/login/login').then((module) => module.Login),
   },
   {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/home/pages/dashboard/dashboard').then((module) => module.Dashboard),
+  },
+  {
     path: 'test-api',
     canActivate: [authGuard],
     loadComponent: () =>
